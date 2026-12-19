@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boot errors | {{name}}</title>
+<meta name="description" content="What each CHOSENV OS boot error code means and what to try.">
+<link rel="canonical" href="{{site_url}}/err/">
+<link rel="icon" href="../brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../brand/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../brand/logo-256.png">
+<meta name="theme-color" content="#202020">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:image" content="{{site_url}}/brand/desktop-screenshot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
+{{analytics_head}}
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../"><img src="../brand/logo.svg" alt="" width="28" height="28">{{name}}</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="">Boot errors</a></li>
+        <li><a href="../docs/">Documentation</a></li>
+        <li><a href="../blog/">Blog</a></li>
+        <li><a href="{{repo_url}}">Source code</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="content" tabindex="-1" class="err">
+  <div class="wrap">
+    <h1>Boot errors</h1>
+    <p>When the bootloader cannot start the system it shows a four-digit code and a QR code that opens the page for that code. Type the code to open its page, or choose it from the list.</p>
+    <form class="lookup" id="lookup" action="./" novalidate>
+      <label for="code">Error code</label>
+      <div><input id="code" name="code" inputmode="text" autocomplete="off" spellcheck="false" placeholder="for example 0003" aria-describedby="code-msg">
+      <button class="button accent" type="submit">Open</button></div>
+      <p id="code-msg" role="status" aria-live="polite"></p>
+    </form>
+    <table class="codes">
+      <caption class="visually-hidden">Boot error codes</caption>
+      <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><a href="0000/"><code>0000</code></a></td><td>No error recorded</td></tr>
+        <tr><td><a href="0001/"><code>0001</code></a></td><td>The kernel image is damaged</td></tr>
+        <tr><td><a href="0002/"><code>0002</code></a></td><td>The firmware did not hand over the machine</td></tr>
+        <tr><td><a href="0003/"><code>0003</code></a></td><td>The kernel was not found</td></tr>
+        <tr><td><a href="0004/"><code>0004</code></a></td><td>No serial port was found</td></tr>
+        <tr><td><a href="0005/"><code>0005</code></a></td><td>No usable display mode</td></tr>
+        <tr><td><a href="0006/"><code>0006</code></a></td><td>The memory map did not fit</td></tr>
+        <tr><td><a href="0007/"><code>0007</code></a></td><td>boot.conf could not be read</td></tr>
+        <tr><td><a href="0008/"><code>0008</code></a></td><td>Memory could not be reserved for the kernel</td></tr>
+        <tr><td><a href="0009/"><code>0009</code></a></td><td>The memory map is malformed</td></tr>
+        <tr><td><a href="000a/"><code>000a</code></a></td><td>The memory map could not be read</td></tr>
+        <tr><td><a href="000b/"><code>000b</code></a></td><td>A boot step took too long</td></tr>
+        <tr><td><a href="000c/"><code>000c</code></a></td><td>The memory map could not be refreshed</td></tr>
+        <tr><td><a href="000d/"><code>000d</code></a></td><td>The hand-over area is in use</td></tr>
+        <tr><td><a href="000e/"><code>000e</code></a></td><td>The boot partition has the wrong type</td></tr>
+        <tr><td><a href="000f/"><code>000f</code></a></td><td>The boot partition&#x27;s file system is damaged</td></tr>
+        <tr><td><a href="0010/"><code>0010</code></a></td><td>Files are missing from the boot partition</td></tr>
+        <tr><td><a href="0011/"><code>0011</code></a></td><td>This kernel is older than allowed</td></tr>
+        <tr><td><a href="0012/"><code>0012</code></a></td><td>The signed boot image could not be unpacked</td></tr>
+        <tr><td><a href="0013/"><code>0013</code></a></td><td>A disk setting tried to override the signed image</td></tr>
+        <tr><td><a href="0014/"><code>0014</code></a></td><td>The firmware did not open its setup screen</td></tr>
+        <tr><td><a href="0015/"><code>0015</code></a></td><td>The network boot server has no such file</td></tr>
+        <tr><td><a href="0016/"><code>0016</code></a></td><td>The network boot server did not answer</td></tr>
+        <tr><td><a href="0017/"><code>0017</code></a></td><td>A network boot file is too large</td></tr>
+        <tr><td><a href="0018/"><code>0018</code></a></td><td>The network transfer failed</td></tr>
+        <tr><td><a href="0019/"><code>0019</code></a></td><td>The kernel&#x27;s memory window could not be built</td></tr>
+        <tr><td><a href="001a/"><code>001a</code></a></td><td>The boot entry store was not used</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>{{name}} is free software under {{license}}.</p>
+    <a href="../docs/boot/bootloader-error-recovery.html">How boot errors work</a>
+    <a href="../docs/privacy.html">Privacy</a>
+  </div>
+</footer>
+<script src="errors.js"></script>
+</body>
+</html>

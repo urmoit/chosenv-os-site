@@ -1,0 +1,77 @@
+{
+  "_comment": "Landing page cards (build.py feature_cards). Text states only what the code does today; owners are the roadmap files that own the next work; sources are the code the card describes, for the freshness check.",
+  "cards": [
+    {
+      "title": "Custom UEFI bootloader",
+      "text": "A hand-written UEFI application loads the kernel and hands it a versioned boot_info block. It keeps an A/B fallback, shows a boot menu, and on a fatal error prints a code with a QR link to its recovery page. No GRUB.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M7 10l3 2-3 2M12 15h5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+      "owners": ["todo/01-boot-platform/TODO-01-boot-protocol-abi-handoff.md", "todo/01-boot-platform/TODO-03-bootloader-error-recovery.md", "todo/01-boot-platform/TODO-21-ab-boot-rollback.md"],
+      "sources": ["src/boot/uefi/bootx64.c", "include/kernel/boot_info.h"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "64-bit SMP kernel",
+      "text": "Long mode with local APIC timers, per-CPU data, guard-paged stacks and structured exception handling inside the kernel. The boot matrix starts it on one and on two CPUs under two emulators.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><rect x=\"9.5\" y=\"9.5\" width=\"5\" height=\"5\" fill=\"currentColor\"/><path d=\"M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+      "owners": ["todo/03-memory-concurrency/TODO-07-smp-phase2.md", "todo/02-kernel-core/TODO-23-exception-dispatch-seh.md"],
+      "sources": ["src/kernel/smp", "src/kernel/idt.c", "src/kernel/except.c"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "Preemptive scheduler",
+      "text": "Round-robin scheduling across every runnable thread in one cyclic order, with mutexes, semaphores, events, reader-writer locks and seqlocks for the code that runs on it.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M20 12a8 8 0 1 1-2.34-5.66\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M20 4v4h-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 8v4l3 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+      "owners": ["todo/03-memory-concurrency/TODO-06-scheduler-enhancement.md"],
+      "sources": ["src/kernel/sched"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "Virtual memory",
+      "text": "Four-level paging over a physical page allocator and a kernel heap, with swap, a pagefile, mmap and clock page replacement.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1\" fill=\"currentColor\"/></svg>",
+      "owners": ["todo/03-memory-concurrency/TODO-01-vmm-memory-protection.md", "todo/03-memory-concurrency/TODO-04-pager-reclaim-working-set.md"],
+      "sources": ["src/kernel/mm"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "Storage and filesystems",
+      "text": "AHCI and VirtIO block drivers with DMA, GPT and MBR partitions, and FAT32 plus IXFS, our own journalled filesystem, behind one virtual filesystem layer.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><ellipse cx=\"12\" cy=\"6\" rx=\"7\" ry=\"2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg>",
+      "owners": ["todo/05-storage-filesystems/TODO-01-block-storage-hardening.md", "todo/05-storage-filesystems/TODO-04-fat32-hardening-vfs-semantics.md", "todo/05-storage-filesystems/TODO-06-ixfs-core-win32-compat.md"],
+      "sources": ["src/kernel/fs", "src/kernel/drivers/ahci", "src/kernel/drivers/virtio"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "Compositing desktop",
+      "text": "A dirty-rectangle compositor draws frosted glass, drop shadows and TrueType text, with a window manager and desktop icons on top. The Windows 11 style shell is being built to the design specification.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"4\" width=\"14\" height=\"10\" rx=\"1.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><rect x=\"7\" y=\"9\" width=\"14\" height=\"10\" rx=\"1.5\" fill=\"currentColor\" fill-opacity=\"0.35\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg>",
+      "owners": ["todo/06-desktop-foundation/TODO-02-compositor-optimization.md", "todo/08-graphics-ui/TODO-08-window-manager.md", "todo/08-graphics-ui/TODO-10-taskbar.md"],
+      "sources": ["src/kernel/gfx", "src/desktop/wm.c", "src/desktop/desktop.c"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "Networking",
+      "text": "An RTL8139 driver carries Ethernet, ARP, IPv4, ICMP, UDP and DHCP. TCP, DNS and the socket API are planned.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg>",
+      "owners": ["todo/07-networking/TODO-01-tcp-network-infrastructure.md", "todo/07-networking/TODO-02-dns-sockets.md"],
+      "sources": ["src/kernel/net", "src/kernel/drivers/rtl8139.c"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "Registry and native API",
+      "text": "A hierarchical registry persisted to disk, an object manager with handle tables, and native system calls dispatched through an SSDT. The wider Win32 surface is in progress.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 5h6v4H4zM14 15h6v4h-6zM14 5h6v4h-6z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M7 9v8h7M17 9v6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg>",
+      "owners": ["todo/02-kernel-core/TODO-14-registry-completion.md", "todo/02-kernel-core/TODO-12-native-api-ssdt.md", "todo/02-kernel-core/TODO-05-object-manager.md"],
+      "sources": ["src/kernel/registry.c", "src/kernel/ob", "src/kernel/sched/syscall.c"],
+      "reviewed": "2026-12-08"
+    },
+    {
+      "title": "ACPI",
+      "text": "The ACPICA reference interpreter, vendored, runs on a kernel OS services layer that reads the firmware tables and the AML namespace.",
+      "icon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3v8\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M7.5 6.5a7 7 0 1 0 9 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
+      "owners": ["todo/04-drivers-hardware/TODO-03-acpi-power-management.md"],
+      "sources": ["src/kernel/acpi.c", "src/kernel/acpica"],
+      "reviewed": "2026-12-08"
+    }
+  ]
+}

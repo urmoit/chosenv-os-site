@@ -1,0 +1,48 @@
+# Refresh docs/ and os/ from the CHOSENV OS repository, commit the result when
+# anything changed, and redeploy (a push made with GITHUB_TOKEN starts no
+# workflow by itself, so the deploy is started explicitly).
+name: Import from CHOSENV OS
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: import-os
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the website
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out CHOSENV OS (full history, for page dates)
+        uses: actions/checkout@v4
+        with:
+          repository: urmoit/Chosenv-os
+          path: os-src
+          fetch-depth: 0
+      - name: Import
+        run: python3 scripts/import_os.py --os os-src
+      - name: Check the site still builds
+        run: python3 scripts/build.py --check
+      - name: Commit and redeploy when anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs os
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "import: CHOSENV OS $(git -C os-src rev-parse --short=12 HEAD)"
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main

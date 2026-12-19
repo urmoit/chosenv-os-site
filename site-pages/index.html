@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}: an operating system built from scratch</title>
+<meta name="description" content="{{tagline}}">
+<link rel="canonical" href="{{site_url}}/">
+<link rel="icon" href="brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="brand/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="brand/logo-256.png">
+<meta name="theme-color" content="#202020">
+<meta property="og:site_name" content="{{name}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{name}}">
+<meta property="og:description" content="{{tagline}}">
+<meta property="og:url" content="{{site_url}}/">
+<meta property="og:image" content="{{site_url}}/brand/desktop-screenshot.jpg">
+<script>(function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
+{{analytics_head}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero { padding: 4rem 0 2.5rem; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.hero h1 { margin: 0 0 1rem; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.01em; }
+.hero h1 span { display: block; color: var(--accent); }
+.hero .lead { margin: 0 0 1.5rem; font-size: 1.15rem; color: var(--text-secondary); max-width: 36rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.status { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 1.25rem; padding: 0.3rem 0.8rem;
+          border: 1px solid var(--stroke-surface); border-radius: 999px; font-size: 0.9rem; }
+.status::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--status-caution); }
+.shot { margin: 0; }
+.shot img { display: block; border-radius: 8px; border: 1px solid var(--stroke-surface); box-shadow: var(--elev-start); }
+.shot figcaption { margin-top: 0.6rem; color: var(--text-secondary); font-size: 0.88rem; }
+section { padding: 2.5rem 0; }
+section h2 { margin: 0 0 0.6rem; font-size: 1.9rem; line-height: 1.2; }
+section > .wrap > p.intro { margin: 0 0 1.75rem; max-width: 46rem; color: var(--text-secondary); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.stats li { padding: 1.1rem 1.2rem; border: 1px solid var(--stroke-surface); border-radius: 8px; background: var(--card-bg); }
+.stats strong { display: block; font-size: 1.8rem; line-height: 1.2; }
+.stats span { color: var(--text-secondary); font-size: 0.92rem; }
+.countdown { font-variant-numeric: tabular-nums; }
+.features { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.feature-card { display: flex; flex-direction: column; padding: 1.25rem; border: 1px solid var(--stroke-surface);
+                border-radius: 8px; background: var(--card-bg); }
+.feature-card-icon { width: 2.25rem; height: 2.25rem; margin-bottom: 0.6rem; color: var(--accent); }
+.feature-card-icon svg { width: 100%; height: 100%; }
+.feature-card h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+.feature-card p { flex: 1; margin: 0 0 0.9rem; color: var(--text-secondary); font-size: 0.95rem; }
+.feature-status { align-self: flex-start; font-size: 0.88rem; font-weight: 600; }
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.pillars li { padding-left: 1rem; border-left: 3px solid var(--accent); }
+.pillars strong { display: block; margin-bottom: 0.25rem; }
+.pillars span { color: var(--text-secondary); }
+.faq details { margin: 0 0 0.75rem; border: 1px solid var(--stroke-surface); border-radius: 8px; background: var(--card-bg); }
+.faq summary { padding: 0.9rem 1.1rem; cursor: pointer; font-weight: 600; border-radius: 8px; }
+.faq summary:focus-visible { outline-offset: -3px; box-shadow: inset 0 0 0 4px var(--focus-inner); }
+.faq details p { margin: 0; padding: 0 1.1rem 1rem; color: var(--text-secondary); }
+.visits { display: inline-flex; align-items: center; gap: 0.4rem; }
+@media (max-width: 52rem) {
+  .hero { padding-top: 2.5rem; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 2rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="./"><img src="brand/logo.svg" alt="" width="28" height="28">{{name}}</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="docs/">Documentation</a></li>
+        <li><a href="blog/">Blog</a></li>
+        <li><a href="design/">Design</a></li>
+        <li><a href="{{repo_url}}">Source code</a></li>
+        <li><a href="{{donate_url}}">Donate</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to the light theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3a7 7 0 1 0 0 14z" fill="currentColor"/><circle cx="10" cy="10" r="6.25" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+  </div>
+</header>
+<main id="content" tabindex="-1">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="status">Pre-alpha: not ready for daily use</p>
+        <h1>{{name}} <span>from the bootloader up.</span></h1>
+        <p class="lead">{{tagline}} No Linux kernel and no borrowed foundations: the bootloader, the SMP kernel and the desktop are written here.</p>
+        <div class="actions">
+          <a class="button accent" href="docs/">Read the documentation</a>
+          <a class="button" href="{{repo_url}}">Browse the source</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="brand/desktop-screenshot.jpg" width="1600" height="900"
+             alt="The {{name}} desktop: the Control Gallery window, a welcome notification above the taskbar, and the tray and clock at the right of the taskbar.">
+        <figcaption>The desktop in the latest development build. <a href="blog/">What changed</a></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section aria-labelledby="status-heading">
+    <div class="wrap">
+      <h2 id="status-heading">Where it stands</h2>
+      <p class="intro">{{name}} boots on real hardware and runs a desktop, but it is pre-alpha. The first public release is planned for {{release_date_long}}<span class="countdown" data-release="{{release_date_ts}}" hidden></span>. Every number below is computed from the repository on each build.</p>
+      <ul class="stats">
+        <li><strong>{{stat_test_suites}}</strong><span>kernel test suites run after every commit</span></li>
+        <li><strong>{{stat_test_assertions}}</strong><span>assertion sites in those suites</span></li>
+        <li><strong>{{stat_todo_files}}</strong><span>roadmap files across {{stat_todo_domains}} domains</span></li>
+        <li><strong>{{stat_doc_pages}}</strong><span>documentation pages</span></li>
+        <li><strong>{{stat_lines}}</strong><span>lines in the tree</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="works-heading">
+    <div class="wrap">
+      <h2 id="works-heading">What works today</h2>
+      <p class="intro">Each card says only what the code does now. The line under it counts the roadmap sections still ahead in the files that own its next work.</p>
+      <div class="features">
+{{feature_cards}}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="why-heading">
+    <div class="wrap">
+      <h2 id="why-heading">How it is built</h2>
+      <ul class="pillars">
+        <li><strong>Win32 is the native API</strong><span>Paths look like <code>C:\CHOSENV\System32\</code>, and the desktop follows Windows 11, with its own frosted glass.</span></li>
+        <li><strong>Linux where it widens reach</strong><span>Linux programs are planned through a compatibility layer, not a renamed POSIX API.</span></li>
+        <li><strong>Bare metal first</strong><span>Emulators are for fast iteration. A feature is done when it works on real hardware.</span></li>
+        <li><strong>SMP from day one</strong><span>Per-CPU data, real locking and atomics everywhere, with no big kernel lock to remove later.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="explore-heading">
+    <div class="wrap">
+      <h2 id="explore-heading">Explore</h2>
+      <p class="intro">The documentation explains how each part works and how to build and boot the system. The design pages show the shell and its controls, drawn from the same design tokens the operating system compiles in.</p>
+      <div class="actions">
+        <a class="button" href="docs/">Documentation</a>
+        <a class="button" href="docs/getting-started/">Getting started</a>
+        <a class="button" href="design/">Desktop mockup</a>
+        <a class="button" href="design/controls.html">Controls gallery</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-heading">
+    <div class="wrap">
+      <h2 id="faq-heading">Questions</h2>
+      <details>
+        <summary>Can I run it?</summary>
+        <p>Yes, in QEMU or VirtualBox, or from a USB stick on a UEFI PC. It is pre-alpha, so expect missing features and do not install it on a machine whose data you need. The <a href="docs/getting-started/">getting started guide</a> covers building and booting it.</p>
+      </details>
+      <details>
+        <summary>Is it based on Linux, Windows or ReactOS?</summary>
+        <p>No. The bootloader, kernel, drivers and desktop are written for this project. Mature, permissively licensed libraries such as the ACPICA interpreter are vendored where a reference implementation already exists, and each is listed with its licence.</p>
+      </details>
+      <details>
+        <summary>Will Windows programs run on it?</summary>
+        <p>Win32 is its native API, but most of that surface is still being built. Running unmodified Windows programs is a goal on the roadmap, not something it does today.</p>
+      </details>
+      <details>
+        <summary>How can I help?</summary>
+        <p>Read the <a href="docs/contributing/">contributing guide</a>, try a build and report what breaks, or support the project with a <a href="{{donate_url}}">donation</a>.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>{{name}} is free software under {{license}}.</p>
+    <a href="docs/">Documentation</a>
+    <a href="blog/">Blog</a>
+    <a href="{{repo_url}}">Source code</a>
+    <a href="docs/privacy.html">Privacy</a>
+    <a href="{{donate_url}}">Donate</a>
+    <span class="visits"><img src="https://hits.sh/chosenvos.co.svg?label=visits&amp;color=0078d4" alt="Visit counter" height="20" width="88" loading="lazy"></span>
+  </div>
+</footer>
+<script src="site.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Days left until the planned first release, from project.json's release_date.
+  var el = document.querySelector('.countdown[data-release]');
+  if (!el) return;
+  var when = Date.parse(el.getAttribute('data-release'));
+  if (isNaN(when)) return;
+  var days = Math.ceil((when - Date.now()) / 86400000);
+  if (days <= 0) return;
+  el.textContent = ', ' + days + ' day' + (days === 1 ? '' : 's') + ' from today';
+  el.hidden = false;
+})();
+</script>
+</body>
+</html>

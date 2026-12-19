@@ -1,0 +1,35 @@
+{
+  "name": "CHOSENV OS",
+  "tagline": "A 64-bit operating system built from scratch for modern x86-64 hardware: UEFI boot, a compositing desktop, and a native Win32 API.",
+  "owner": "urmoit",
+  "repo": "Chosenv-os",
+  "repo_url": "https://github.com/urmoit/Chosenv-os",
+  "site_url": "https://chosenvos.co",
+  "docs_url": "https://chosenvos.co/docs/",
+  "donate_url": "https://www.paypal.com/donate/?hosted_button_id=YKAQFQPPNJEZQ",
+  "release_date": "2028-08-08",
+  "license": "GPL-3.0-only",
+  "gtm_id": "GTM-PZDW3KS5",
+  "topics": [
+    "operating-system",
+    "os-development",
+    "kernel",
+    "x86-64",
+    "uefi-boot",
+    "bare-metal",
+    "freestanding",
+    "win32",
+    "windows-compatibility",
+    "linux-compatibility"
+  ],
+  "historical_owners": [
+    "rizonetech",
+    "rizonesoft"
+  ],
+  "historical_owner_files": [
+    "docs/infrastructure/repository-transfer-preflight.md",
+    "docs/infrastructure/repository-move-back-runbook.md",
+    "todo/00-infrastructure/TODO-09-repository-transfer-rizonetech.md",
+    "scripts/site/linkcheck-allow.txt"
+  ]
+}

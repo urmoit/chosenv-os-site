@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+%ROBOTS%<title>%TITLE% | {{name}} documentation</title>
+<meta name="description" content="%DESCRIPTION%">
+<link rel="canonical" href="%CANONICAL%">
+<link rel="icon" href="%SITE_ROOT%brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="%SITE_ROOT%brand/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="%SITE_ROOT%brand/logo-256.png">
+<meta name="theme-color" content="#202020">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:image" content="{{site_url}}/brand/desktop-screenshot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:title" content="%TITLE%">
+<meta property="og:description" content="%DESCRIPTION%">
+<meta property="og:url" content="%CANONICAL%">
+<script>(function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
+{{analytics_head}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+/* The docs palette. Values are taken from docs/design/tokens.json (window_bg,
+   text_primary, text_secondary, accent, focus, status colours) and written out
+   here because a frozen release tree must render without the live token sheet. */
+:root, [data-theme="dark"] {
+  --bg: #202020; --bg-raised: #2b2b2b; --bg-sunken: #1a1a1a; --fg: #ffffff; --fg-muted: #c5c5c5;
+  --accent: #60cdff; --accent-strong: #99ebff; --on-accent: #000000; --stroke: rgba(255, 255, 255, 0.14);
+  --stroke-strong: rgba(255, 255, 255, 0.32); --focus: #ffffff; --focus-inner: #000000;
+  --mark-bg: #fce100; --mark-fg: #000000; --header: rgba(32, 32, 32, 0.92);
+  --note: #60cdff; --tip: #6ccb5f; --important: #c9a4ff; --warning: #fce100; --caution: #ff99a4;
+}
+[data-theme="light"] {
+  --bg: #f3f3f3; --bg-raised: #ffffff; --bg-sunken: #ebebeb; --fg: #1b1b1b; --fg-muted: #5d5d5d;
+  --accent: #005fb8; --accent-strong: #003e7a; --on-accent: #ffffff; --stroke: rgba(0, 0, 0, 0.12);
+  --stroke-strong: rgba(0, 0, 0, 0.36); --focus: #1b1b1b; --focus-inner: #ffffff;
+  --mark-bg: #fff4ce; --mark-fg: #1b1b1b; --header: rgba(243, 243, 243, 0.94);
+  --note: #005fb8; --tip: #0f7b0f; --important: #6b2fbf; --warning: #9d5d00; --caution: #c42b1c;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.65 "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+a:hover { color: var(--accent-strong); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.skip-link { position: absolute; left: 0.5rem; top: -4rem; z-index: 50; padding: 0.5rem 0.9rem;
+             background: var(--bg-raised); color: var(--fg); border: 2px solid var(--focus); border-radius: 4px; }
+.skip-link:focus { top: 0.5rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+                   clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Header */
+header.site { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 0.75rem;
+              min-height: 3.5rem; padding: 0.5rem 1.25rem; background: var(--header);
+              border-bottom: 1px solid var(--stroke); }
+.brand { display: flex; align-items: center; gap: 0.55rem; color: var(--fg); font-weight: 600; text-decoration: none;
+         white-space: nowrap; }
+.brand img { width: 26px; height: 26px; }
+.top-links { display: flex; gap: 0.9rem; font-size: 0.92rem; }
+.top-links a { color: var(--fg-muted); text-decoration: none; }
+.top-links a:hover { color: var(--fg); text-decoration: underline; }
+.brand span small { font-weight: 400; color: var(--fg-muted); }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem;
+               padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--fg);
+               cursor: pointer; }
+.icon-button:hover { background: var(--stroke); }
+.icon-button svg { width: 20px; height: 20px; }
+#menu { display: none; }
+.search { position: relative; flex: 1 1 22rem; max-width: 34rem; margin-left: auto; }
+.search input { width: 100%; height: 2.25rem; padding: 0 3rem 0 2.25rem; border: 1px solid var(--stroke-strong);
+                border-radius: 18px; background: var(--bg-raised); color: var(--fg); font: inherit; font-size: 0.95rem; }
+.search input::placeholder { color: var(--fg-muted); opacity: 1; }
+.search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.search .glyph { position: absolute; left: 0.7rem; top: 0.55rem; width: 16px; height: 16px; color: var(--fg-muted);
+                 pointer-events: none; }
+.search kbd { position: absolute; right: 0.6rem; top: 0.4rem; padding: 0 0.4rem; border: 1px solid var(--stroke-strong);
+              border-radius: 4px; color: var(--fg-muted); font: 0.8rem/1.4 "JetBrains Mono", Consolas, monospace; }
+#results-pop { display: none; position: absolute; top: calc(100% + 0.4rem); left: 0; right: 0; z-index: 40;
+               max-height: min(70vh, 34rem); overflow-y: auto; padding: 0.35rem; background: var(--bg-raised);
+               border: 1px solid var(--stroke-strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+#results a { display: block; padding: 0.5rem 0.65rem; border-radius: 4px; color: var(--fg); text-decoration: none;
+             outline-offset: -2px; }
+#results a:hover { background: var(--stroke); }
+#results a[aria-selected="true"] { background: var(--stroke); box-shadow: inset 3px 0 0 var(--accent); }
+#results .r-title { display: block; font-weight: 600; }
+#results .r-path { display: block; color: var(--fg-muted); font-size: 0.85rem; }
+#results small { display: block; color: var(--fg-muted); font-size: 0.85rem; line-height: 1.45; }
+#results #search-opt-all { font-weight: 600; color: var(--accent); }
+#results-msg { margin: 0; padding: 0.5rem 0.65rem; color: var(--fg-muted); font-size: 0.9rem; }
+mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 2px; padding: 0 1px; }
+#version { height: 2.25rem; max-width: 9rem; padding: 0 0.5rem; border: 1px solid var(--stroke-strong); border-radius: 4px;
+           background: var(--bg-raised); color: var(--fg); font: inherit; font-size: 0.9rem; }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 14rem; gap: 2.5rem; max-width: 92rem;
+          margin: 0 auto; padding: 0 1.5rem; }
+nav.side { position: sticky; top: 3.5rem; align-self: start; max-height: calc(100vh - 3.5rem); overflow-y: auto;
+           padding: 1.25rem 0.5rem 2rem 0.25rem; font-size: 0.93rem; }
+nav.side ul { list-style: none; margin: 0; padding: 0 0 0 0.8rem; }
+nav.side > ul { padding-left: 0; }
+nav.side li { margin: 0.1rem 0; }
+nav.side a { display: block; padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--fg-muted); text-decoration: none;
+             outline-offset: -2px; }
+nav.side a:hover { color: var(--fg); background: var(--stroke); }
+nav.side a[aria-current="page"] { color: var(--fg); font-weight: 600; background: var(--stroke);
+                                  box-shadow: inset 3px 0 0 var(--accent); }
+nav.side summary { padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--fg); cursor: pointer; font-weight: 600;
+                   outline-offset: -2px; }
+nav.side summary:hover { background: var(--stroke); }
+main { min-width: 0; padding: 1.5rem 0 3rem; }
+main:focus { outline: none; }
+main:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+aside.toc { position: sticky; top: 3.5rem; align-self: start; max-height: calc(100vh - 3.5rem); overflow-y: auto;
+            padding: 1.5rem 0 2rem; font-size: 0.88rem; }
+aside.toc nav p { margin: 0 0 0.4rem; font-weight: 600; }
+aside.toc ul { list-style: none; margin: 0; padding: 0; }
+aside.toc li.l3 { padding-left: 0.9rem; }
+aside.toc a { display: block; padding: 0.15rem 0.4rem; color: var(--fg-muted); text-decoration: none; border-radius: 4px;
+              outline-offset: -2px; }
+aside.toc a:hover { color: var(--fg); }
+.version-note { margin: 0 0 1.25rem; padding: 0.75rem 1rem; border: 1px solid var(--warning); border-radius: 8px;
+                background: var(--bg-raised); }
+
+/* Article */
+article { max-width: 52rem; }
+article h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.4rem 0 1rem; }
+article h2 { font-size: 1.5rem; line-height: 1.3; margin: 2.2rem 0 0.8rem; padding-top: 0.4rem; border-top: 1px solid var(--stroke); }
+article h3 { font-size: 1.2rem; margin: 1.8rem 0 0.6rem; }
+article h4 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+article img { max-width: 100%; height: auto; }
+article hr { border: 0; border-top: 1px solid var(--stroke); margin: 2rem 0; }
+code, pre, kbd { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+:not(pre) > code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--bg-sunken); font-size: 0.88em;
+                   overflow-wrap: anywhere; }
+pre { overflow-x: auto; padding: 1rem 1.1rem; border: 1px solid var(--stroke); border-radius: 8px; background: var(--bg-sunken);
+      font-size: 0.86rem; line-height: 1.55; }
+pre:focus-visible { outline-offset: -2px; }
+pre.mermaid { text-align: center; background: var(--bg-raised); }
+blockquote { margin: 1.2rem 0; padding: 0.4rem 1rem; border-left: 4px solid var(--stroke-strong); color: var(--fg-muted); }
+blockquote.alert { color: var(--fg); background: var(--bg-raised); border-radius: 0 8px 8px 0; }
+blockquote.alert .alert-title { margin: 0.4rem 0; font-weight: 600; }
+.alert-note { border-left-color: var(--note); } .alert-note .alert-title { color: var(--note); }
+.alert-tip { border-left-color: var(--tip); } .alert-tip .alert-title { color: var(--tip); }
+.alert-important { border-left-color: var(--important); } .alert-important .alert-title { color: var(--important); }
+.alert-warning { border-left-color: var(--warning); } .alert-warning .alert-title { color: var(--warning); }
+.alert-caution { border-left-color: var(--caution); } .alert-caution .alert-title { color: var(--caution); }
+.table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+.table-wrap:focus-visible { outline-offset: -2px; }
+.table-wrap a:focus-visible { outline-offset: -2px; }
+table { border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 0.45rem 0.7rem; border: 1px solid var(--stroke); text-align: left; vertical-align: top; }
+th { background: var(--bg-raised); }
+li.task { list-style: none; }
+li.task input { margin: 0 0.45rem 0 -1.3rem; }
+.pill { display: inline-block; padding: 0 0.55rem; border-radius: 999px; background: var(--stroke); font-size: 0.8rem; }
+.meter { height: 0.5rem; border-radius: 999px; background: var(--stroke); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--accent); }
+.missing { color: var(--caution); font-weight: 600; }
+
+/* The results page */
+#search-page .search-summary { color: var(--fg-muted); }
+#search-page ol.hits { list-style: none; margin: 0; padding: 0; }
+#search-page ol.hits > li { margin: 0 0 1.25rem; padding: 0.2rem 0 1rem; border-bottom: 1px solid var(--stroke); }
+#search-page ol.hits h2 { margin: 0.4rem 0; padding: 0; border: 0; font-size: 1.15rem; }
+#search-page ol.hits ul { list-style: none; margin: 0; padding: 0 0 0 0.9rem; }
+#search-page ol.hits ul li { margin: 0.5rem 0; }
+#search-page ol.hits ul p { margin: 0.15rem 0 0; color: var(--fg-muted); font-size: 0.9rem; }
+.search-more { min-height: 2.25rem; padding: 0 1.1rem; border: 1px solid var(--stroke-strong); border-radius: 4px;
+               background: var(--bg-raised); color: var(--fg); font: inherit; cursor: pointer; }
+.search-more:hover { background: var(--stroke); }
+
+footer.page { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 3rem; padding-top: 1rem;
+              border-top: 1px solid var(--stroke); color: var(--fg-muted); font-size: 0.88rem; }
+footer.page a { color: var(--fg-muted); }
+footer.page a:hover { color: var(--fg); }
+
+@media (max-width: 75rem) {
+  .layout { grid-template-columns: 16rem minmax(0, 1fr); }
+  aside.toc { display: none; }
+}
+@media (max-width: 60rem) {
+  #menu { display: inline-flex; }
+  .brand span small, .search kbd, .top-links { display: none; }
+  .layout { display: block; padding: 0 1rem; }
+  nav.side { position: fixed; top: 3.5rem; left: 0; bottom: 0; z-index: 25; width: min(20rem, 88vw); max-height: none;
+             padding: 1rem 0.75rem 2rem; background: var(--bg-raised); border-right: 1px solid var(--stroke-strong);
+             transform: translateX(-105%); visibility: hidden; transition: transform 0.2s ease-out, visibility 0s linear 0.2s; }
+  nav.side.open { transform: none; visibility: visible; transition: transform 0.2s ease-out; }
+}
+@media (max-width: 30rem) {
+  header.site { padding: 0.5rem 0.75rem; gap: 0.4rem; }
+  .brand span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  #results a[aria-selected="true"], nav.side a[aria-current="page"] { outline: 2px solid Highlight; }
+  mark { forced-color-adjust: none; background: Mark; color: MarkText; }
+}
+@media print {
+  header.site, nav.side, aside.toc, footer.page { display: none; }
+  .layout { display: block; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site">
+  <button id="menu" class="icon-button" type="button" aria-controls="side" aria-expanded="false" aria-label="Documentation menu">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+  </button>
+  <a class="brand" href="%SITE_ROOT%"><img src="%SITE_ROOT%brand/logo.svg" alt="" width="26" height="26"><span>{{name}} <small>docs</small></span></a>
+  <div class="search" role="search">
+    <svg class="glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="6.5" cy="6.5" r="4.75" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 10l4.25 4.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <label class="visually-hidden" for="q">Search the documentation</label>
+    <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-controls="results" aria-expanded="false"
+           aria-describedby="search-hint" autocomplete="off" spellcheck="false" placeholder="Search the docs"
+           data-search-index="2" data-search-page="search.html">
+    <kbd aria-hidden="true">/</kbd>
+    <span id="search-hint" class="visually-hidden">Press slash to reach this box. Use the arrow keys to move through the results.</span>
+    <div id="results-pop">
+      <div id="results" role="listbox" aria-label="Search results"></div>
+      <p id="results-msg" hidden></p>
+    </div>
+  </div>
+  <nav class="top-links" aria-label="Site">
+    <a href="%SITE_ROOT%">Home</a>
+    <a href="%SITE_ROOT%blog/">Blog</a>
+    <a href="{{repo_url}}">Source code</a>
+  </nav>
+  <select id="version" aria-label="Documentation version" data-version="%DOCS_VERSION%" data-page="%PAGE_PATH%" hidden></select>
+  <button id="theme" class="icon-button" type="button" aria-label="Switch to the light theme">
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3a7 7 0 1 0 0 14z" fill="currentColor"/><circle cx="10" cy="10" r="6.25" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+  </button>
+</header>
+<div id="search-status" class="visually-hidden" role="status" aria-live="polite"></div>
+<div class="layout">
+  <nav id="side" class="side" aria-label="Documentation">
+%NAV%
+  </nav>
+  <main id="content" tabindex="-1">
+    <p id="version-note" class="version-note" hidden></p>
+    <article>
+%BODY%
+    </article>
+    <footer class="page">
+      %UPDATED%
+      <a href="%EDIT%">Edit this page</a>
+      <a href="%ROOT%coverage.html">Documentation coverage</a>
+      <a href="%ROOT%privacy.html">Privacy</a>
+      <span>{{name}} is free software under {{license}}.</span>
+    </footer>
+  </main>
+  <aside class="toc">%TOC%</aside>
+</div>
+<script>
+(function () {
+  'use strict';
+  // The search box: a W3C ARIA combobox over the v2 search index (search.json, a
+  // manifest of pages and sections, with the section text in content-hashed
+  // shards), and on search.html the full results page. Described in
+  // docs/infrastructure/docs-search-and-accessibility.md.
+  var ROOT = '%ROOT%';
+  var q = document.getElementById('q');
+  var pop = document.getElementById('results-pop');
+  var list = document.getElementById('results');
+  var msgEl = document.getElementById('results-msg');
+  var statusEl = document.getElementById('search-status');
+  var pageEl = document.getElementById('search-page');
+  if (!q || !pop || !list || !msgEl || !statusEl) return;
+  var RESULTS = q.getAttribute('data-search-page');
+  var SHOWN = 12, BATCH = 100, DEADLINE = 15000, SLICE = 8, COALESCE = 16, PAUSE = 150;
+  var WEIGHTS = [10, 4, 1];                       // title, heading path, body
+  var INFLECTIONS = ['s', 'es', 'ed', 'ing'];
+  var SEARCHING = 'Searching the full text…';
+  var PARTIAL = 'Part of the index did not load; type again to retry.';
+  var UNAVAILABLE = 'Search is unavailable; type again to retry.';
+  var NOTICE = '<p>' + SEARCHING + '</p>';
+  var AL = /[\p{L}\p{N}]/u, UPPER = /\p{Lu}/u, LOWER = /\p{Ll}/u, LETTER = /\p{L}/u;
+  var SHARD = /^search-[0-9a-f]{16}\.json$/;
+  var AZ = 'abcdefghijklmnopqrstuvwxyz';
+
+  var idx = null;            // the index being read
+  var cur = null;            // the query the popup answers
+  var keys = [];             // the page (or 'all') behind each option on screen
+  var activeKey = null;      // the page the selected option opens, kept across redraws
+  var dismissed = false;     // Escape, a blur or a choice closed the popup until the next keystroke
+  var refreshTimer = null;
+  var pagePending = null, pageTimer = null, drawn = null;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  // Lowercase without changing the length, so an index into the lowered text is
+  // an index into the original (U+0130 lowercases to two characters).
+  function lower(s) {
+    var l = s.toLowerCase();
+    if (l.length === s.length) return l;
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i).toLowerCase();
+      out += c.length === 1 ? c : s.charAt(i);
+    }
+    return out;
+  }
+  function field(s) { return { o: s, l: lower(s) }; }
+  // May a word start or end between o[i - 1] and o[i]? Judged on the original
+  // case, so the parts of an identifier (vmm_map_page, mapPage) are words.
+  function edge(o, i) {
+    if (i <= 0 || i >= o.length) return true;
+    var a = o.charAt(i - 1), b = o.charAt(i);
+    if (!AL.test(a) || !AL.test(b)) return true;
+    return LOWER.test(a) && UPPER.test(b);
+  }
+  function wordEnd(o, l, j) {
+    if (edge(o, j)) return true;
+    for (var k = 0; k < INFLECTIONS.length; k++) {
+      var s = INFLECTIONS[k];
+      if (l.substr(j, s.length) === s && edge(o, j + s.length)) return true;
+    }
+    return false;
+  }
+  // 2: t is a whole word (or identifier part) of f, 1: only inside a longer word, 0: absent.
+  function find(f, t) {
+    var i = f.l.indexOf(t), kind = 0;
+    while (i !== -1) {
+      if (edge(f.o, i) && wordEnd(f.o, f.l, i + t.length)) return 2;
+      kind = 1;
+      i = f.l.indexOf(t, i + 1);
+    }
+    return kind;
+  }
+  function letters(t) {
+    var n = 0;
+    for (var i = 0; i < t.length; i++) if (LETTER.test(t.charAt(i))) n++;
+    return n;
+  }
+
+  // Terms: words, or a double-quoted phrase (an unclosed quote runs to the end).
+  function parse(raw) {
+    var terms = [], seen = Object.create(null), re = /"([^"]*)(?:"|$)|([^\s"]+)/g, m;
+    while ((m = re.exec(raw))) {
+      var quoted = m[1] !== undefined;
+      var t = lower((quoted ? m[1] : m[2]).replace(/\s+/g, ' ').trim());
+      if (!t) continue;
+      var key = (quoted ? '"' : '') + t;
+      if (seen[key]) continue;
+      seen[key] = 1;
+      var stems = [];
+      if (!quoted && t.indexOf(' ') === -1) {
+        for (var k = 0; k < INFLECTIONS.length; k++) {
+          var s = INFLECTIONS[k];
+          if (t.length - s.length >= 4 && t.slice(-s.length) === s) stems.push(t.slice(0, -s.length));
+        }
+      }
+      terms.push({ t: t, quoted: quoted, stems: stems, fix: null });
+    }
+    return { raw: raw, terms: terms };
+  }
+
+  // ---- loading the index -------------------------------------------------
+  function request(ix, url, cache, ok, fail) {
+    var ctl = new AbortController(), r = { ctl: ctl, done: false, timer: null };
+    function end() { r.done = true; clearTimeout(r.timer); }
+    function failed() {
+      if (r.done) return;
+      end();
+      ctl.abort();               // a stalled request, or an error status whose body is never read
+      if (ix === idx) fail();
+    }
+    ix.reqs.push(r);
+    r.timer = setTimeout(failed, DEADLINE);
+    var opts = { signal: ctl.signal };
+    if (cache) opts.cache = cache;
+    fetch(url, opts).then(function (resp) {
+      if (r.done) return null;
+      if (!resp.ok) { failed(); return null; }
+      return resp.json().then(function (data) {
+        if (r.done) return;
+        end();
+        if (ix === idx) ok(data);
+      });
+    }).catch(failed);
+  }
+  function abandon(ix) {
+    ix.reqs.forEach(function (r) {
+      if (r.done) return;
+      r.done = true;
+      clearTimeout(r.timer);
+      r.ctl.abort();
+    });
+  }
+  function safeUrl(u) {
+    return typeof u === 'string' && !/^[a-z][a-z0-9+.-]*:/i.test(u) && u.charAt(0) !== '/' && u.indexOf('\\') === -1;
+  }
+  function isCount(n, max) { return typeof n === 'number' && n % 1 === 0 && n >= 0 && n < max; }
+  function manifestOK(m) {
+    if (!m || m.v !== 2 || !Array.isArray(m.p) || !Array.isArray(m.s) || !Array.isArray(m.shards)) return false;
+    var n = 0, i;
+    for (i = 0; i < m.p.length; i++) {
+      if (!Array.isArray(m.p[i]) || typeof m.p[i][0] !== 'string' || !safeUrl(m.p[i][1])) return false;
+    }
+    for (i = 0; i < m.s.length; i++) {
+      var s = m.s[i];
+      if (!Array.isArray(s) || !isCount(s[0], m.p.length) || typeof s[1] !== 'string' || typeof s[2] !== 'string') return false;
+    }
+    for (i = 0; i < m.shards.length; i++) {
+      var sh = m.shards[i];
+      if (!Array.isArray(sh) || typeof sh[0] !== 'string' || !SHARD.test(sh[0]) || !isCount(sh[1], Infinity)) return false;
+      n += sh[1];
+    }
+    return n === m.s.length;
+  }
+  function load(retry) {
+    if (idx) abandon(idx);
+    var ix = idx = { reqs: [], waiting: true, unavailable: false, pending: 0, failed: 0, titles: [], urls: [],
+                     recPage: [], anchors: [], paths: [], texts: [], vocab: null, building: false, waitingFor: null };
+    // A retry revalidates the manifest: the site may have been deployed since.
+    request(ix, ROOT + 'search.json', retry ? 'no-cache' : '', function (m) {
+      ix.waiting = false;
+      if (!manifestOK(m)) { ix.unavailable = true; changed(); return; }
+      m.p.forEach(function (p) { ix.titles.push(field(p[0])); ix.urls.push(p[1]); });
+      m.s.forEach(function (s) { ix.recPage.push(s[0]); ix.anchors.push(s[1]); ix.paths.push(field(s[2])); ix.texts.push(null); });
+      var off = 0;
+      m.shards.forEach(function (sh) {
+        var start = off, count = sh[1];
+        off += count;
+        ix.pending++;
+        function shardFailed() { ix.pending--; ix.failed++; changed(); }
+        request(ix, ROOT + sh[0], '', function (texts) {
+          if (!Array.isArray(texts) || texts.length !== count) { shardFailed(); return; }
+          for (var k = 0; k < count; k++) {
+            if (typeof texts[k] !== 'string') { shardFailed(); return; }
+          }
+          for (var j = 0; j < count; j++) ix.texts[start + j] = field(texts[j]);
+          ix.pending--;
+          changed();
+        }, shardFailed);
+      });
+      changed();
+    }, function () { ix.waiting = false; ix.unavailable = true; changed(); });
+  }
+  function state(ix) {
+    if (!ix || ix.waiting) return 'waiting';
+    if (ix.unavailable) return 'unavailable';
+    if (ix.pending) return 'loading';
+    return ix.failed ? 'partial' : 'complete';
+  }
+  // A typed search starts again from the manifest after anything failed; nothing retries on its own.
+  function ensure() { if (!idx || idx.unavailable || idx.failed) load(!!idx); }
+  // Shards landing together are scored once. The results page draws only once the
+  // whole index is in, so it needs no coalescing and is not held back by it.
+  function changed() {
+    if (pageEl) { pageTry(); return; }
+    var st = state(idx);
+    if (st !== 'waiting' && st !== 'loading') {     // the last request settled: draw the final pass now
+      clearTimeout(refreshTimer);
+      refreshTimer = null;
+      if (cur) popup();
+      return;
+    }
+    if (refreshTimer) return;
+    refreshTimer = setTimeout(function () {
+      refreshTimer = null;
+      if (cur) popup();
+    }, COALESCE);
+  }
+
+  // ---- scoring -----------------------------------------------------------
+  // Records compare on terms found as whole words, then the field weight of those
+  // words, then stem matches, then matches inside words, then corrections.
+  function score(fs, terms) {
+    var s = { w: 0, wt: 0, st: 0, sb: 0, fx: 0, hl: [], marks: [] };
+    for (var n = 0; n < terms.length; n++) {
+      var term = terms[n], t = term.t, k, f;
+      if (term.fix) {
+        var best = null, bw = 0;
+        for (var c = 0; c < term.fix.length; c++) {
+          var w = 0;
+          for (k = 0; k < 3; k++) if (fs[k] && find(fs[k], term.fix[c]) === 2) w += WEIGHTS[k];
+          if (w > bw) { bw = w; best = term.fix[c]; }
+        }
+        if (!best) return null;
+        s.fx += bw;
+        s.hl.push(best);
+        s.marks.push(best);
+        continue;
+      }
+      var words = 0, inside = false, stem = false;
+      for (k = 0; k < 3; k++) {
+        f = fs[k];
+        if (!f) continue;
+        if (k === 2 && t.length <= 2) {          // a letter or two is a word only in titles and headings
+          if (f.l.indexOf(t) !== -1) inside = true;
+          continue;
+        }
+        var kind = find(f, t);
+        if (kind === 2) words += WEIGHTS[k];
+        else if (kind === 1) inside = true;
+      }
+      if (!words) {
+        for (k = 0; k < 3 && !stem; k++) {
+          f = fs[k];
+          for (var x = 0; f && x < term.stems.length && !stem; x++) stem = find(f, term.stems[x]) === 2;
+        }
+      }
+      if (words) { s.w++; s.wt += words; }
+      else if (stem) s.st++;
+      else if (inside) s.sb++;
+      else return null;
+      s.hl.push(term.quoted ? '"' + t + '"' : t);
+      s.marks.push(t);
+      for (var y = 0; y < term.stems.length; y++) s.marks.push(term.stems[y]);
+    }
+    return s;
+  }
+  function cmp(a, b) { return (b.w - a.w) || (b.wt - a.wt) || (b.st - a.st) || (b.sb - a.sb) || (b.fx - a.fx); }
+  // Matching pages, best first; each with its best record and, for the results page, all of them.
+  function collect(ix, terms, all) {
+    var byPage = [], order = [];
+    for (var i = 0; i < ix.recPage.length; i++) {
+      var p = ix.recPage[i];
+      var s = score([ix.titles[p], ix.paths[i], ix.texts[i]], terms);
+      if (!s) continue;
+      var g = byPage[p];
+      if (!g) { g = byPage[p] = { p: p, best: null, recs: [] }; order.push(g); }
+      var hit = { i: i, s: s };
+      if (all) g.recs.push(hit);
+      if (!g.best || cmp(s, g.best.s) < 0) g.best = hit;
+    }
+    order.sort(function (a, b) { return cmp(a.best.s, b.best.s); });   // stable: ties keep page order
+    if (all) order.forEach(function (g) { g.recs.sort(function (a, b) { return cmp(a.s, b.s); }); });
+    return order;
+  }
+
+  // ---- misspellings --------------------------------------------------------
+  function anywhere(ix, term) {
+    var look = [term.t].concat(term.stems), lists = [ix.titles, ix.paths, ix.texts];
+    for (var a = 0; a < lists.length; a++) {
+      for (var i = 0; i < lists[a].length; i++) {
+        var f = lists[a][i];
+        if (!f) continue;
+        for (var k = 0; k < look.length; k++) if (f.l.indexOf(look[k]) !== -1) return true;
+      }
+    }
+    return false;
+  }
+  // Index words at edit distance 1 (a letter added, removed or changed, or two
+  // neighbours swapped; a digit is never edited), the five most frequent.
+  function corrections(vocab, t) {
+    var out = [], seen = Object.create(null), n = t.length, i, c;
+    function add(w) { if (!seen[w] && vocab.has(w)) { seen[w] = 1; out.push(w); } }
+    for (i = 0; i < n; i++) {
+      if (!LETTER.test(t.charAt(i))) continue;
+      add(t.slice(0, i) + t.slice(i + 1));
+      for (c = 0; c < AZ.length; c++) {
+        if (AZ.charAt(c) !== t.charAt(i)) add(t.slice(0, i) + AZ.charAt(c) + t.slice(i + 1));
+      }
+      if (i + 1 < n && LETTER.test(t.charAt(i + 1)) && t.charAt(i) !== t.charAt(i + 1)) {
+        add(t.slice(0, i) + t.charAt(i + 1) + t.charAt(i) + t.slice(i + 2));
+      }
+    }
+    for (i = 0; i <= n; i++) for (c = 0; c < AZ.length; c++) add(t.slice(0, i) + AZ.charAt(c) + t.slice(i));
+    out.sort(function (a, b) { return (vocab.get(b) - vocab.get(a)) || (a < b ? -1 : a > b ? 1 : 0); });
+    return out.slice(0, 5);
+  }
+  function tryFix(ix, c, all, res) {
+    var fails = c.terms.filter(function (t) { return !anywhere(ix, t); });
+    if (!fails.length) return;
+    for (var i = 0; i < fails.length; i++) if (fails[i].quoted || letters(fails[i].t) < 5) return;
+    if (!ix.vocab) { res.wait = true; vocabulary(ix, c.raw); return; }
+    var fixed = [];
+    for (var n = 0; n < c.terms.length; n++) {
+      var t = c.terms[n];
+      if (fails.indexOf(t) === -1) { fixed.push(t); continue; }
+      var cands = corrections(ix.vocab, t.t);
+      for (var k = 0; !cands.length && k < t.stems.length; k++) {
+        if (letters(t.stems[k]) >= 5) cands = corrections(ix.vocab, t.stems[k]);
+      }
+      if (!cands.length) return;               // one term with no correction: the search stays empty
+      fixed.push({ t: t.t, quoted: false, stems: [], fix: cands });
+    }
+    var groups = collect(ix, fixed, all);
+    if (!groups.length) return;
+    res.groups = groups;
+    res.fix = { failed: fails.map(function (t) { return t.t; }), query: groups[0].best.s.hl.join(' ') };
+  }
+  // The vocabulary, built once per index in slices of at most SLICE ms between
+  // timer turns, never inside the keystroke that asked for it.
+  function vocabulary(ix, raw) {
+    ix.waitingFor = raw;
+    if (ix.building || ix.vocab) return;
+    ix.building = true;
+    var words = new Map(), sources = [], at = 0, re = /[\p{L}\p{N}_]+/gu;
+    function add(w) { w = lower(w); words.set(w, (words.get(w) || 0) + 1); }
+    function gather() {                  // the first turn only lists the text; the scan starts on the next
+      if (ix !== idx) return;
+      ix.titles.forEach(function (f) { sources.push(f.o); });
+      ix.paths.forEach(function (f) { sources.push(f.o); });
+      ix.texts.forEach(function (f) { if (f) sources.push(f.o); });
+      setTimeout(step, 0);
+    }
+    function step() {
+      if (ix !== idx) return;
+      var until = Date.now() + SLICE, n = 0, m;
+      while (at < sources.length) {
+        m = re.exec(sources[at]);
+        if (!m) { at++; re.lastIndex = 0; continue; }
+        add(m[0]);
+        var parts = m[0].replace(/(\p{Ll})(\p{Lu})/gu, '$1_$2').split('_');
+        if (parts.length > 1) parts.forEach(function (p) { if (p) add(p); });
+        if (++n % 64 === 0 && Date.now() >= until) { setTimeout(step, 0); return; }
+      }
+      ix.vocab = words;
+      ix.building = false;
+      var waited = ix.waitingFor;
+      ix.waitingFor = null;
+      // Redraw only the query that waited: a search typed meanwhile keeps what it drew.
+      if (pageEl) pageTry();
+      else if (cur && cur.raw === waited) popup();
+    }
+    setTimeout(gather, 0);
+  }
+
+  function run(c, all) {
+    var ix = idx, st = state(ix), res = { st: st, ix: ix, groups: [], fix: null, wait: false };
+    if (st === 'waiting' || st === 'unavailable') return res;
+    res.groups = collect(ix, c.terms, all);
+    // Only a whole index can say a term matches nothing.
+    if (!res.groups.length && st === 'complete') tryFix(ix, c, all, res);
+    return res;
+  }
+
+  // ---- drawing -------------------------------------------------------------
+  function link(ix, p, hit) {
+    var a = ix.anchors[hit.i];
+    return ROOT + ix.urls[p] + '?highlight=' + encodeURIComponent(hit.s.hl.join(' ')) + (a ? '#' + a : '');
+  }
+  function resultsUrl(raw) { return ROOT + (RESULTS || 'search.html') + '?q=' + encodeURIComponent(raw.trim()); }
+  // A window of the section text around the first match, cut 50 characters back
+  // on a word start; every term is marked, and a mark is never cut at the edge.
+  function snip(ix, hit) {
+    var f = ix.texts[hit.i];
+    if (!f) return '';
+    var o = f.o, l = f.l, marks = hit.s.marks.filter(function (m) { return m.length >= 3; });
+    var first = -1, k;
+    marks.forEach(function (m) { var i = l.indexOf(m); if (i !== -1 && (first === -1 || i < first)) first = i; });
+    var start = 0;
+    if (first > 50) {
+      start = first - 50;
+      if (o.charAt(start - 1) !== ' ') {
+        var sp = o.indexOf(' ', start);
+        start = sp !== -1 && sp < first ? sp + 1 : first;
+      }
+    }
+    var end = Math.min(o.length, start + 160);
+    if (end < o.length) {
+      var back = o.lastIndexOf(' ', end);
+      if (back > start && back > first) end = back;
+    }
+    var spans = [];
+    marks.forEach(function (m) {
+      for (var i = l.indexOf(m, start); i !== -1 && i < end; i = l.indexOf(m, i + m.length)) spans.push([i, i + m.length]);
+    });
+    spans.sort(function (a, b) { return (a[0] - b[0]) || (b[1] - a[1]); });
+    var out = '', pos = start;
+    for (k = 0; k < spans.length; k++) {
+      if (spans[k][0] < pos) continue;
+      if (spans[k][1] > end) end = spans[k][1];
+      out += esc(o.slice(pos, spans[k][0])) + '<mark>' + esc(o.slice(spans[k][0], spans[k][1])) + '</mark>';
+      pos = spans[k][1];
+    }
+    out += esc(o.slice(pos, end));
+    return (start > 0 ? '…' : '') + out + (end < o.length ? '…' : '');
+  }
+  function fixText(fix) { return 'No results for ' + fix.failed.join(', ') + '. Showing results for ' + fix.query + '.'; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  function select(i) {
+    var opts = list.querySelectorAll('[role=option]');
+    for (var k = 0; k < opts.length; k++) opts[k].setAttribute('aria-selected', k === i ? 'true' : 'false');
+    if (i >= 0 && i < opts.length) {
+      activeKey = keys[i];
+      q.setAttribute('aria-activedescendant', opts[i].id);
+      if (opts[i].scrollIntoView) opts[i].scrollIntoView({ block: 'nearest' });
+    } else {
+      activeKey = null;
+      q.removeAttribute('aria-activedescendant');
+    }
+  }
+  function close(clear) {
+    pop.style.display = 'none';
+    q.setAttribute('aria-expanded', 'false');
+    select(-1);
+    if (clear) {
+      keys = [];
+      list.innerHTML = '';
+      msgEl.hidden = true;
+      msgEl.textContent = '';
+      statusEl.textContent = '';
+    }
+  }
+  function popup() {
+    var c = cur, res = run(c, false), st = res.st, ix = res.ix, groups = res.groups, total = groups.length;
+    var html = '';
+    keys = [];
+    groups.slice(0, SHOWN).forEach(function (g, n) {
+      var hit = g.best, path = ix.paths[hit.i].o;
+      keys.push(g.p);
+      html += '<a role="option" id="search-opt-' + n + '" aria-selected="false" href="' + esc(link(ix, g.p, hit)) + '">' +
+        '<span class="r-title">' + esc(ix.titles[g.p].o) + '</span>' +
+        (path ? '<span class="r-path">' + esc(path) + '</span>' : '') + '<small>' + snip(ix, hit) + '</small></a>';
+    });
+    if (RESULTS && total > SHOWN) {
+      keys.push('all');
+      html += '<a role="option" id="search-opt-all" aria-selected="false" href="' + esc(resultsUrl(c.raw)) + '">Show all ' +
+        total + ' results</a>';
+    }
+    list.innerHTML = html;
+    var msg = '', say = [];
+    if (st === 'waiting') { msg = SEARCHING; say.push('Searching the full text'); }
+    else if (st === 'unavailable') { msg = UNAVAILABLE; say.push(UNAVAILABLE); }
+    else if (!total) {
+      msg = st === 'loading' ? SEARCHING : st === 'partial' ? PARTIAL : 'No results';
+      say.push(st === 'loading' ? 'Searching the full text' : msg);
+    } else {
+      if (res.fix) { msg = fixText(res.fix); say.push(msg); }
+      say.push(plural(total, 'result') + (st === 'loading' ? ', still searching' : '') +
+               (RESULTS ? ', press Enter for all results' : '') + '.');
+      if (st === 'loading') msg = msg || SEARCHING;
+      if (st === 'partial') { msg = msg || PARTIAL; say.push(PARTIAL); }
+    }
+    msgEl.textContent = msg;
+    msgEl.hidden = !msg;
+    if (dismissed) { close(false); return; }
+    statusEl.textContent = say.join(' ');
+    pop.style.display = 'block';
+    q.setAttribute('aria-expanded', keys.length ? 'true' : 'false');
+    select(keys.indexOf(activeKey));
+  }
+  function go(href) {
+    dismissed = true;
+    close(false);
+    location.href = href;
+  }
+
+  // ---- the results page (search.html?q=) -----------------------------------
+  function setPage(html, st, say) {
+    if (pageEl.innerHTML !== html) pageEl.innerHTML = html;
+    pageEl.setAttribute('data-state', st);
+    statusEl.textContent = say;
+  }
+  function pageStart(raw) {
+    var c = parse(raw);
+    drawn = null;
+    if (!c.terms.length) {
+      pagePending = null;
+      setPage('<p>Type in the search box to search the documentation.</p>', 'empty', '');
+      return;
+    }
+    pagePending = c;
+    ensure();
+    pageTry();
+  }
+  // Drawn once, when the whole index is in, so nothing re-ranks under a reader.
+  function pageTry() {
+    if (!pagePending || pageTimer) return;
+    var res = run(pagePending, true);
+    if (res.st === 'unavailable') {
+      pagePending = null;
+      setPage('<p>' + UNAVAILABLE + '</p>', 'unavailable', UNAVAILABLE);
+      return;
+    }
+    if (res.st === 'waiting' || res.st === 'loading' || res.wait) {
+      setPage(NOTICE, 'searching', 'Searching the full text');
+      return;
+    }
+    drawn = { c: pagePending, res: res, shown: nextBatch(res.groups, 0), more: false };
+    pagePending = null;
+    drawPage();
+  }
+  function nextBatch(groups, from) {                  // about BATCH sections; a page is never split
+    var n = 0, k = from;
+    while (k < groups.length && n < BATCH) { n += groups[k].recs.length; k++; }
+    return k;
+  }
+  function item(ix, g) {
+    var h = '<li><h2><a href="' + esc(link(ix, g.p, g.best)) + '">' + esc(ix.titles[g.p].o) + '</a></h2><ul>';
+    g.recs.forEach(function (r) {
+      h += '<li><a href="' + esc(link(ix, g.p, r)) + '">' + esc(ix.paths[r.i].o || 'Introduction') + '</a><p>' +
+        snip(ix, r) + '</p></li>';
+    });
+    return h + '</ul></li>';
+  }
+  function drawPage() {
+    var d = drawn, res = d.res, ix = res.ix, groups = res.groups, total = groups.length, secs = 0, html, say;
+    groups.forEach(function (g) { secs += g.recs.length; });
+    var counts = 'Showing ' + plural(total, 'page') + ', ' + plural(secs, 'section');
+    if (!total) {
+      html = '<p>No results. Check the spelling, or try fewer or different words.</p>';
+      say = 'No results.';
+    } else {
+      var lead = '', leadSay = '';
+      if (res.fix) {
+        lead = 'No results for ' + esc(res.fix.failed.join(', ')) + '. Did you mean <a id="search-fix" href="' +
+          esc(resultsUrl(res.fix.query)) + '">' + esc(res.fix.query) + '</a>? ';
+        leadSay = 'No results for ' + res.fix.failed.join(', ') + '. Did you mean ' + res.fix.query + '? ';
+      }
+      html = '<p class="search-summary">' + lead + counts + '.</p><ol class="hits">';
+      for (var k = 0; k < d.shown; k++) html += item(ix, groups[k]);
+      html += '</ol>';
+      if (d.shown < total) {
+        html += '<button type="button" id="search-more" class="search-more">Show more results (' +
+          plural(total - d.shown, 'more page') + ')</button>';
+      }
+      say = leadSay + counts + '.' + (d.shown < total || d.more ? ' Showing ' + d.shown + ' of ' + total + ' pages.' : '');
+    }
+    if (res.st === 'partial') { html += '<p>' + PARTIAL + '</p>'; say += ' ' + PARTIAL; }
+    setPage(html, res.st === 'partial' ? 'failed' : 'done', say);
+  }
+  function typed() {
+    pageTimer = null;
+    var raw = q.value;
+    if (history.replaceState) history.replaceState(null, '', '?q=' + encodeURIComponent(raw));
+    pageStart(raw);
+  }
+
+  // ---- events ----------------------------------------------------------------
+  q.setAttribute('aria-expanded', 'false');
+  q.addEventListener('input', function () {
+    if (pageEl) {                          // the results page searches once typing pauses
+      clearTimeout(pageTimer);
+      pageTimer = setTimeout(typed, PAUSE);
+      return;
+    }
+    var c = parse(q.value);
+    dismissed = false;
+    activeKey = null;
+    if (!c.terms.length) { cur = null; close(true); return; }
+    cur = c;
+    ensure();
+    popup();
+  });
+  q.addEventListener('keydown', function (e) {
+    var k = e.key, i;
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      if (pageEl || !cur) return;
+      if (dismissed) { dismissed = false; popup(); }
+      if (!keys.length) return;
+      e.preventDefault();
+      i = keys.indexOf(activeKey);
+      i = k === 'ArrowDown' ? (i + 1) % keys.length : (i <= 0 ? keys.length - 1 : i - 1);
+      select(i);
+    } else if (k === 'Escape') {
+      if (!pageEl && cur && !dismissed) { e.preventDefault(); dismissed = true; close(false); }
+    } else if (k === 'Enter') {
+      if (pageEl) { e.preventDefault(); clearTimeout(pageTimer); typed(); return; }
+      if (!cur) return;
+      i = dismissed ? -1 : keys.indexOf(activeKey);
+      if (i >= 0) {
+        e.preventDefault();
+        go(list.querySelectorAll('[role=option]')[i].getAttribute('href'));
+      } else if (RESULTS) {
+        e.preventDefault();
+        go(resultsUrl(q.value));
+      }
+    }
+  });
+  q.addEventListener('blur', function (e) {
+    var to = e.relatedTarget;
+    if (to && to.closest && to.closest('.search')) return;
+    if (cur && !dismissed) { dismissed = true; close(false); }
+  });
+  list.addEventListener('click', function (e) {
+    var o = e.target && e.target.closest ? e.target.closest('[role=option]') : null;
+    if (o) { dismissed = true; close(false); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+    e.preventDefault();
+    q.focus();
+  });
+  if (pageEl) {
+    pageEl.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !drawn || !(t.id === 'search-more' || (t.closest && t.closest('#search-more')))) return;
+      var before = drawn.shown;
+      drawn.shown = nextBatch(drawn.res.groups, before);
+      drawn.more = true;
+      drawPage();
+      var items = pageEl.querySelectorAll('ol.hits > li');
+      var a = items[before] && items[before].querySelector ? items[before].querySelector('h2 > a') : null;
+      if (a) a.focus();
+    });
+    var raw = '', m = /[?&]q=([^&#]*)/.exec(location.search || '');
+    if (m) {
+      try { raw = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (err) { raw = ''; }
+    }
+    q.value = raw;
+    pageStart(raw);
+  }
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  // The version picker: hidden until docs/versions.json lists a second version.
+  var sel = document.getElementById('version'), note = document.getElementById('version-note');
+  if (!sel || !sel.dataset) return;
+  var BASE = '%SITE_ROOT%docs/';
+  var SAFE = /^(?:[A-Za-z0-9][A-Za-z0-9._-]*\/)*$/;
+  var mine = sel.dataset.version, page = sel.dataset.page || '';
+  var seq = 0;
+  // The same page in another version when it exists there, else that version's home.
+  function go(path) {
+    var me = ++seq, home = BASE + path, target = home + page;
+    fetch(target, { method: 'HEAD' }).then(function (r) {
+      if (me === seq) location.href = r.ok ? target : home;
+    }, function () {
+      if (me === seq) location.href = home;
+    });
+  }
+  fetch(BASE + 'versions.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+    if (!m || !Array.isArray(m.versions)) return;
+    var versions = m.versions.filter(function (v) {
+      return v && typeof v.name === 'string' && typeof v.path === 'string' && SAFE.test(v.path);
+    });
+    if (versions.length < 2) return;
+    versions.forEach(function (v) {
+      var o = document.createElement('option');
+      o.value = v.path;
+      o.textContent = v.name;
+      if (v.name === mine) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.hidden = false;
+    sel.addEventListener('change', function () { go(sel.value); });
+    var here = versions.filter(function (v) { return v.name === mine; })[0];
+    if (note && here && here.path !== '') {
+      var current = versions[0];
+      var text = document.createElement('span');
+      text.textContent = 'You are reading the documentation for ' + mine + ', an earlier release. ';
+      var a = document.createElement('a');
+      a.setAttribute('href', BASE + current.path + page);
+      a.textContent = 'Read the current documentation';
+      a.addEventListener('click', function (e) { e.preventDefault(); go(current.path); });
+      note.appendChild(text);
+      note.appendChild(a);
+      note.hidden = false;
+    }
+  }).catch(function () {});
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var doc = document, root = doc.documentElement;
+
+  // Theme: the reader's choice, kept in local storage and never sent anywhere.
+  var themeBtn = doc.getElementById('theme');
+  function themeLabel() {
+    if (!themeBtn) return;
+    themeBtn.setAttribute('aria-label', 'Switch to the ' + (root.getAttribute('data-theme') === 'light' ? 'dark' : 'light') + ' theme');
+  }
+  if (themeBtn) {
+    themeLabel();
+    themeBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) { /* storage refused: the choice lasts this page */ }
+      themeLabel();
+    });
+  }
+
+  // The phone navigation drawer: inert while closed, focus moves in when it opens,
+  // and it closes on Escape or when focus lands outside it and its button.
+  var side = doc.getElementById('side'), menu = doc.getElementById('menu'), content = doc.getElementById('content');
+  var q = doc.getElementById('q');
+  var narrow = window.matchMedia ? window.matchMedia('(max-width: 60rem)') : { matches: false };
+  function isOpen() { return menu && menu.getAttribute('aria-expanded') === 'true'; }
+  function setOpen(open, focusMenu) {
+    if (!side || !menu) return;
+    side.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    side.inert = !!narrow.matches && !open;
+    if (open) {
+      var first = side.querySelector('a[aria-current="page"]') || side.querySelector('a[href], summary');
+      if (first) first.focus();
+    } else if (focusMenu) {
+      menu.focus();
+    }
+  }
+  if (side && menu) {
+    setOpen(false, false);
+    menu.addEventListener('click', function () { setOpen(!isOpen(), true); });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen() && e.target !== q) setOpen(false, true);
+    });
+    doc.addEventListener('focusin', function (e) {
+      if (isOpen() && !side.contains(e.target) && e.target !== menu) setOpen(false, false);
+    });
+    var onWidth = function () {
+      var had = side.contains(doc.activeElement);
+      setOpen(false, false);
+      if (narrow.matches && had) menu.focus();
+    };
+    if (narrow.addEventListener) narrow.addEventListener('change', onWidth);
+    else if (narrow.addListener) narrow.addListener(onWidth);
+  }
+  var skip = doc.querySelector('a.skip-link');
+  if (skip && content) skip.addEventListener('click', function () { content.focus(); });
+
+  // A link a wide table or code block partly clips is scrolled into view.
+  doc.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('.table-wrap') && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+
+  // ?highlight=: mark the first match in the linked section, read the way the
+  // search index reads it (text joined, whitespace collapsed), preferring a whole word.
+  var article = doc.querySelector('article');
+  var made = [];
+  var AL = /[\p{L}\p{N}]/u, UPPER = /\p{Lu}/u, LOWER = /\p{Ll}/u, INFLECTIONS = ['s', 'es', 'ed', 'ing'];
+  function lower(s) {
+    var l = s.toLowerCase();
+    if (l.length === s.length) return l;
+    var out = '';
+    for (var i = 0; i < s.length; i++) { var c = s.charAt(i).toLowerCase(); out += c.length === 1 ? c : s.charAt(i); }
+    return out;
+  }
+  function edge(o, i) {
+    if (i <= 0 || i >= o.length) return true;
+    var a = o.charAt(i - 1), b = o.charAt(i);
+    if (!AL.test(a) || !AL.test(b)) return true;
+    return LOWER.test(a) && UPPER.test(b);
+  }
+  function wordEnd(o, l, j) {
+    if (edge(o, j)) return true;
+    for (var k = 0; k < INFLECTIONS.length; k++) {
+      var s = INFLECTIONS[k];
+      if (l.substr(j, s.length) === s && edge(o, j + s.length)) return true;
+    }
+    return false;
+  }
+  function unmark() {
+    made.forEach(function (mk) {
+      var p = mk.parentNode;
+      if (!p) return;
+      while (mk.firstChild) p.insertBefore(mk.firstChild, mk);
+      p.removeChild(mk);
+      p.normalize();
+    });
+    made = [];
+  }
+  function sectionOf(hash) {            // '' before the first heading, an H2/H3 id, or null
+    if (!hash || hash === '#') return '';
+    var id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return null; }
+    var h = doc.getElementById(id);
+    return h && article.contains(h) && /^H[23]$/.test(h.tagName) ? id : null;
+  }
+  function highlight() {
+    unmark();
+    if (!article) return;
+    var m = /[?&]highlight=([^&#]*)/.exec(location.search);
+    if (!m) return;
+    var query;
+    try { query = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return; }
+    var want = sectionOf(location.hash);
+    if (want === null) return;
+    var nodes = [], section = '';
+    (function walk(el) {
+      for (var n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3) { if (section === want) nodes.push(n); continue; }
+        if (n.nodeType !== 1) continue;
+        var tag = n.tagName.toUpperCase();
+        if (tag === 'H2' || tag === 'H3') { section = n.id; continue; }
+        if (tag === 'H1' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'TEMPLATE' ||
+            (n.classList && n.classList.contains('mermaid'))) continue;
+        walk(n);
+      }
+    })(article);
+    var text = '', at = [], space = true;
+    nodes.forEach(function (node, ni) {
+      var s = node.nodeValue;
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charAt(i);
+        if (/\s/.test(c)) { if (!space) { text += ' '; at.push([ni, i]); space = true; } }
+        else { text += c; at.push([ni, i]); space = false; }
+      }
+    });
+    var l = lower(text), terms = [], re = /"([^"]*)(?:"|$)|([^\s"]+)/g, t;
+    while ((t = re.exec(query))) {
+      var w = lower((t[1] !== undefined ? t[1] : t[2]).replace(/\s+/g, ' ').trim());
+      if (!w) continue;
+      terms.push(w);
+      if (t[1] === undefined) {
+        INFLECTIONS.forEach(function (s) { if (w.length - s.length >= 4 && w.slice(-s.length) === s) terms.push(w.slice(0, -s.length)); });
+      }
+    }
+    var best = null;
+    terms.forEach(function (term) {
+      for (var i = l.indexOf(term); i !== -1; i = l.indexOf(term, i + 1)) {
+        var word = edge(text, i) && wordEnd(text, l, i + term.length);
+        if (!best || (word && !best.word) || (word === best.word && i < best.i)) best = { i: i, n: term.length, word: word };
+        if (word) break;
+      }
+    });
+    if (!best) return;
+    var pieces = [];
+    for (var k = best.i; k < best.i + best.n; k++) {
+      var ni = at[k][0], off = at[k][1], last = pieces[pieces.length - 1];
+      if (last && last.ni === ni) last.b = off + 1; else pieces.push({ ni: ni, a: off, b: off + 1 });
+    }
+    pieces.reverse().forEach(function (p) {
+      var mid = nodes[p.ni].splitText(p.a);
+      mid.splitText(p.b - p.a);
+      var mk = doc.createElement('mark');
+      mk.className = 'search-hit';
+      mid.parentNode.insertBefore(mk, mid);
+      mk.appendChild(mid);
+      made.push(mk);
+    });
+  }
+  highlight();
+  window.addEventListener('hashchange', function () {
+    if (article && sectionOf(location.hash) !== null) highlight();
+  });
+
+  // Diagrams: the library is loaded from jsDelivr only on a page that has one.
+  if (doc.querySelector('pre.mermaid')) {
+    import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(function (mod) {
+      var mermaid = mod.default;
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'antiscript',
+                           theme: root.getAttribute('data-theme') === 'light' ? 'default' : 'dark' });
+      return mermaid.run({ querySelector: 'pre.mermaid' });
+    }).catch(function () { /* the diagram source stays readable as text */ });
+  }
+})();
+</script>
+</body>
+</html>

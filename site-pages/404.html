@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Page not found | {{name}}</title>
+<meta name="description" content="This page does not exist on the {{name}} site.">
+<link rel="icon" href="/brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/brand/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/brand/logo-256.png">
+<meta name="theme-color" content="#202020">
+<meta property="og:site_name" content="{{name}}">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
+{{analytics_head}}
+<link rel="stylesheet" href="/site.css">
+<style>
+.notfound { padding: 4rem 0 2rem; }
+.notfound .code { margin: 0; color: var(--accent); font-size: 1rem; font-weight: 600; letter-spacing: 0.08em; }
+.notfound h1 { margin: 0.25rem 0 1rem; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; }
+.notfound p { max-width: 38rem; color: var(--text-secondary); }
+.notfound ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="/"><img src="/brand/logo.svg" alt="" width="28" height="28">{{name}}</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="/docs/">Documentation</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/design/">Design</a></li>
+        <li><a href="{{repo_url}}">Source code</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="content" tabindex="-1" class="notfound">
+  <div class="wrap">
+    <p class="code">Error 404</p>
+    <h1>This page does not exist</h1>
+    <p>The address may be mistyped, or the page may have moved when the documentation was reorganised. A boot error code opens a page under <a href="/err/">/err/</a>; check that it has four hexadecimal digits.</p>
+    <ul>
+      <li><a class="button accent" href="/">Home</a></li>
+      <li><a class="button" href="/docs/">Documentation</a></li>
+      <li><a class="button" href="/docs/search.html">Search the documentation</a></li>
+    </ul>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>{{name}} is free software under {{license}}.</p>
+    <a href="/docs/privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

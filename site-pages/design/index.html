@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop design mockup | {{name}}</title>
+<meta name="description" content="The {{name}} desktop shell drawn in the browser from the same design tokens the operating system compiles in: taskbar, Start, flyouts, menus and frosted glass.">
+<link rel="canonical" href="{{site_url}}/design/">
+<link rel="icon" href="../brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../brand/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../brand/logo-256.png">
+<meta name="theme-color" content="#202020">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:image" content="{{site_url}}/brand/desktop-screenshot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function () { var t = null, p = /[?&]theme=(light|dark)\b/.exec(location.search);
+  if (p) t = p[1]; else { try { t = localStorage.getItem('theme'); } catch (e) { t = null; } }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  if (/[?&]shot\b/.test(location.search)) document.documentElement.setAttribute('data-shot', ''); })();</script>
+{{analytics_head}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<style>
+.intro { padding: 2rem 0 1rem; }
+.intro h1 { margin: 0 0 0.5rem; font-size: 2rem; line-height: 1.2; }
+.intro p { margin: 0 0 0.75rem; max-width: 48rem; color: var(--text-secondary); }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.5rem; margin: 1rem 0 1.25rem; }
+.controls label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+.controls select { height: 2rem; min-width: 9rem; padding: 0 0.5rem; border: 1px solid var(--stroke-control); border-radius: 4px;
+                   background: var(--control-fill); color: var(--text-primary); font: inherit; font-size: 0.92rem; }
+.controls select option { background: var(--window-bg); color: var(--text-primary); }
+.controls .surfaces { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
+.controls .surfaces legend { padding: 0; margin-bottom: 0.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+.chip { height: 2rem; padding: 0 0.8rem; border: 1px solid var(--stroke-control); border-radius: 4px; background: var(--control-fill);
+        color: var(--text-primary); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.chip:hover { background: var(--control-fill-hover); }
+.chip[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+
+/* ---- the screen ---- */
+.screen { position: relative; overflow: hidden; height: min(82vh, 760px); min-height: 560px; border-radius: 8px;
+          border: 1px solid var(--stroke-surface); background: #101820 url("../wallpapers/silk-dark.jpg") center / cover no-repeat;
+          color: var(--text-primary); font-size: 14px; line-height: 20px; isolation: isolate; }
+[data-theme="light"] .screen { background-color: #dfe7ef; background-image: url("../wallpapers/silk-light.jpg"); }
+.screen button { font: inherit; color: inherit; }
+.screen :focus-visible { outline: 2px solid var(--focus-outer); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--focus-inner); }
+.screen svg { width: 16px; height: 16px; flex: none; }
+
+/* ---- materials: every glass value is read from the generated token properties ---- */
+.mat-taskbar { --tint: var(--mat-taskbar-tint); --blur: var(--mat-taskbar-blur); --noise: var(--mat-taskbar-noise); --sat: var(--mat-taskbar-saturate); --edge: var(--mat-taskbar-edge); }
+.mat-start { --tint: var(--mat-start-tint); --blur: var(--mat-start-blur); --noise: var(--mat-start-noise); --sat: var(--mat-start-saturate); --edge: var(--mat-start-edge); }
+.mat-flyout { --tint: var(--mat-flyout-tint); --blur: var(--mat-flyout-blur); --noise: var(--mat-flyout-noise); --sat: var(--mat-flyout-saturate); --edge: var(--mat-flyout-edge); }
+.mat-menu { --tint: var(--mat-menu-tint); --blur: var(--mat-menu-blur); --noise: var(--mat-menu-noise); --sat: var(--mat-menu-saturate); --edge: var(--mat-menu-edge); }
+.mat-frame { --tint: var(--mat-frame-tint); --blur: var(--mat-frame-blur); --noise: var(--mat-frame-noise); --sat: var(--mat-frame-saturate); --edge: var(--mat-frame-edge); }
+.glass { position: relative; background-color: var(--tint);
+         -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); }
+/* Grain, at the token's strength. */
+.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--noise);
+                 background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23g)'/></svg>"); }
+/* The edge highlight: the top inside edge at the token's opacity, the other three at 45 percent of it. */
+.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+                box-shadow: inset 0 1px 0 rgba(255,255,255,var(--edge)), inset 1px 0 0 rgba(255,255,255,calc(var(--edge) * 0.45)),
+                            inset -1px 0 0 rgba(255,255,255,calc(var(--edge) * 0.45)), inset 0 -1px 0 rgba(255,255,255,calc(var(--edge) * 0.45)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background-color: var(--window-bg); }
+}
+
+/* ---- windows ---- */
+.win { position: absolute; top: 6%; left: 50%; width: min(760px, calc(100% - 140px)); height: min(440px, calc(100% - 130px));
+       transform: translateX(-42%); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-window);
+       border: 1px solid var(--stroke-surface); box-shadow: var(--elev-window-active); }
+.win[hidden] { display: none; }
+.win .titlebar { display: flex; align-items: center; height: 40px; padding-left: 12px; flex: none; }
+.win .titlebar img { width: 16px; height: 16px; margin-right: 8px; }
+.win .titlebar span { flex: 1; font-size: 12px; }
+.win .caption { display: flex; height: 100%; }
+.win .caption button { width: var(--size-caption-button-width); height: 100%; border: 0; background: transparent; display: inline-flex;
+                       align-items: center; justify-content: center; cursor: pointer; }
+.win .caption button svg { width: 10px; height: 10px; }
+.win .caption button:hover { background: var(--subtle-fill-hover); }
+.win .caption .close:hover { background: var(--caption-close-hover); color: #ffffff; }
+.win .commandbar { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 8px; background: var(--layer-bg); flex: none;
+                   border-bottom: 1px solid var(--stroke-divider); }
+.win .commandbar .address { flex: 1; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: var(--radius-control);
+                            background: var(--control-fill); border: 1px solid var(--stroke-control); color: var(--text-primary); }
+.win .content { flex: 1; display: flex; min-height: 0; }
+.win .navpane { width: 200px; flex: none; padding: 8px 4px; overflow: auto; }
+.win .navpane a { display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 10px; border-radius: var(--radius-control);
+                  color: var(--text-primary); text-decoration: none; }
+.win .navpane a img { width: 16px; height: 16px; }
+.win .navpane a:hover { background: var(--subtle-fill-hover); }
+.win .navpane a[aria-current="page"] { background: var(--subtle-fill-hover); box-shadow: inset 3px 0 0 var(--accent); }
+.win .pane { flex: 1; overflow: auto; padding: 16px 20px; background: var(--window-bg); }
+.win .pane h2 { margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.win .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; margin: 0 0 16px; padding: 0; list-style: none; }
+.win .tiles button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border: 0;
+                     border-radius: var(--radius-control); background: transparent; cursor: pointer; font-size: 12px; line-height: 16px; }
+.win .tiles button:hover { background: var(--subtle-fill-hover); }
+.win .tiles img { width: 48px; height: 48px; }
+.win .statusbar { height: 24px; padding: 0 12px; display: flex; align-items: center; background: var(--window-bg); color: var(--text-secondary);
+                  font-size: 12px; border-top: 1px solid var(--stroke-divider); flex: none; }
+
+/* ---- desktop icons ---- */
+.icons { position: absolute; top: 8px; left: 8px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 86px);
+         height: calc(100% - 64px); margin: 0; padding: 0; list-style: none; }
+.icons button { width: 76px; height: 86px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 0;
+                border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; cursor: default;
+                color: var(--desktop-label); text-shadow: 0 1px 2px var(--desktop-label-shadow), 0 0 6px var(--desktop-label-shadow);
+                font-size: 12px; line-height: 16px; }
+.icons button:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.16); }
+.icons button[aria-pressed="true"] { background: var(--selection-fill); border-color: var(--selection-stroke); }
+.icons img { width: 48px; height: 48px; }
+
+/* ---- taskbar ---- */
+.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--size-taskbar-height); z-index: 20; display: grid;
+           grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 6px; border-top: 1px solid var(--stroke-divider); }
+.taskbar .center { display: flex; gap: var(--size-taskbar-gap); grid-column: 2; }
+.taskbar .right { display: flex; align-items: center; justify-content: flex-end; gap: 2px; grid-column: 3; min-width: 0; }
+.tb { position: relative; width: var(--size-taskbar-button); height: var(--size-taskbar-button); display: inline-flex; align-items: center;
+      justify-content: center; border: 1px solid transparent; border-radius: var(--radius-taskbar-button); background: transparent; cursor: pointer; }
+.tb img, .tb svg.big { width: var(--size-taskbar-icon); height: var(--size-taskbar-icon); }
+.tb:hover, .tb[aria-expanded="true"], .tb.focused { background: var(--subtle-fill-hover); border-color: var(--stroke-control); }
+.tb:active img { transform: scale(0.86); }
+.tb .ind { position: absolute; bottom: 2px; left: 50%; width: var(--size-taskbar-indicator-width-idle); height: var(--size-taskbar-indicator-height);
+           margin-left: calc(var(--size-taskbar-indicator-width-idle) / -2); border-radius: 2px; background: var(--taskbar-indicator-idle);
+           transition: width var(--motion-normal) var(--ease-decelerate), margin var(--motion-normal) var(--ease-decelerate); }
+.tb.focused .ind { width: var(--size-taskbar-indicator-width-active); margin-left: calc(var(--size-taskbar-indicator-width-active) / -2);
+                   background: var(--taskbar-indicator); }
+.tb.search { width: 40px; }
+.tray { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 8px; border: 1px solid transparent; border-radius: 4px;
+        background: transparent; cursor: pointer; }
+.tray:hover, .tray[aria-expanded="true"] { background: var(--subtle-fill-hover); border-color: var(--stroke-control); }
+.clock { display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 40px; padding: 0 8px;
+         border: 1px solid transparent; border-radius: 4px; background: transparent; cursor: pointer; font-size: 12px; line-height: 16px;
+         font-variant-numeric: tabular-nums; }
+.clock:hover, .clock[aria-expanded="true"] { background: var(--subtle-fill-hover); border-color: var(--stroke-control); }
+
+/* ---- panels: Start, flyouts, menus ---- */
+.panel { position: absolute; z-index: 30; border-radius: var(--radius-overlay); border: 1px solid var(--stroke-surface);
+         box-shadow: var(--elev-flyout); animation: rise var(--motion-normal) var(--ease-decelerate); }
+.panel[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--size-flyout-rise)); } to { opacity: 1; transform: none; } }
+.panel h2, .panel h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.start { left: 0; right: 0; bottom: calc(var(--size-taskbar-height) + var(--size-start-offset-bottom)); margin: 0 auto;
+         width: min(var(--size-start-width), calc(100% - 16px)); height: min(var(--size-start-height), calc(100% - 72px));
+         display: flex; flex-direction: column; box-shadow: var(--elev-start); animation-duration: var(--motion-start-open); }
+@keyframes slide { from { opacity: 0; transform: translateY(var(--size-start-slide)); } to { opacity: 1; transform: none; } }
+.start { animation-name: slide; }
+.start .body { flex: 1; overflow: auto; padding: 24px 32px 8px; }
+.start .find { display: flex; align-items: center; gap: 8px; height: var(--size-start-search-height); padding: 0 14px; margin-bottom: 20px;
+               border-radius: var(--radius-search-box); background: var(--control-fill); border: 1px solid var(--stroke-control); }
+.start .find input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--text-primary); font: inherit; }
+.start .find input::placeholder { color: var(--text-secondary); opacity: 1; }
+.start .find input:focus-visible { outline: none; box-shadow: none; }
+.start .find:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+.start .row { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.pill { height: 24px; padding: 0 10px; border: 1px solid var(--stroke-control); border-radius: 12px; background: var(--control-fill);
+        font-size: 12px; cursor: pointer; }
+.pinned { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size-start-tile-width), 1fr)); margin: 0 0 20px; padding: 0; list-style: none; }
+.pinned button { width: 100%; height: var(--size-start-tile-height); display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 gap: 6px; border: 0; border-radius: var(--radius-start-tile); background: transparent; cursor: pointer; font-size: 12px; line-height: 16px; }
+.pinned button:hover { background: var(--subtle-fill-hover); }
+.pinned img { width: var(--size-start-tile-icon); height: var(--size-start-tile-icon); }
+.recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.recent button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px; border: 0; border-radius: var(--radius-control);
+                 background: transparent; text-align: left; cursor: pointer; }
+.recent button:hover { background: var(--subtle-fill-hover); }
+.recent img { width: 32px; height: 32px; }
+.recent small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+.start .foot { display: flex; align-items: center; justify-content: space-between; height: var(--size-start-footer-height); padding: 0 32px;
+               border-top: 1px solid var(--stroke-divider); background: rgba(0, 0, 0, 0.08); border-radius: 0 0 var(--radius-overlay) var(--radius-overlay); }
+[data-theme="light"] .start .foot { background: rgba(255, 255, 255, 0.35); }
+.user { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--text-on-accent); display: inline-flex;
+          align-items: center; justify-content: center; font-weight: 600; font-size: 13px; }
+.round { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 4px;
+         background: transparent; cursor: pointer; }
+.round:hover { background: var(--subtle-fill-hover); }
+.flyout { right: 12px; bottom: calc(var(--size-taskbar-height) + 12px); width: min(var(--size-flyout-width), calc(100% - 24px));
+          max-height: calc(100% - 72px); overflow: auto; }
+.quick .toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; margin: 0; padding: 20px 20px 8px; list-style: none; }
+.quick .toggles li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; text-align: center; }
+.quick .toggles button { width: 100%; max-width: 96px; height: 48px; display: inline-flex; align-items: center; justify-content: center;
+                         border: 1px solid var(--stroke-control); border-radius: var(--radius-control); background: var(--control-fill); cursor: pointer; }
+.quick .toggles button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+.quick .sliders { padding: 8px 20px 16px; }
+.quick .sliders label { display: flex; align-items: center; gap: 12px; height: 40px; }
+.quick input[type="range"] { flex: 1; accent-color: var(--accent); }
+.flyout .foot { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px 0 20px;
+                border-top: 1px solid var(--stroke-divider); background: rgba(0, 0, 0, 0.08); }
+[data-theme="light"] .flyout .foot { background: rgba(255, 255, 255, 0.35); }
+.cal .notes { padding: 16px 20px; border-bottom: 1px solid var(--stroke-divider); }
+.cal .notes .row { display: flex; justify-content: space-between; align-items: center; }
+.cal .notes p { margin: 18px 0 10px; text-align: center; color: var(--text-secondary); }
+.cal .month { padding: 12px 16px 16px; }
+.cal .month .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: 13px; }
+.cal th { height: 32px; font-weight: 400; color: var(--text-primary); }
+.cal td { height: 40px; }
+.cal td span { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%; }
+.cal td.out { color: var(--text-secondary); }
+.cal td.today span { background: var(--accent); color: var(--text-on-accent); font-weight: 600; }
+.menu { width: var(--size-context-menu-width); padding: 4px; }
+.menu [role="menuitem"] { width: 100%; height: var(--size-context-menu-item-height); display: flex; align-items: center; gap: 12px; padding: 0 12px;
+                          border: 0; border-radius: var(--radius-control); background: transparent; text-align: left; cursor: pointer; }
+.menu [role="menuitem"]:hover, .menu [role="menuitem"]:focus { background: var(--subtle-fill-hover); }
+.menu [role="menuitem"] kbd { margin-left: auto; color: var(--text-secondary); font: inherit; font-size: 12px; }
+.menu hr { margin: 4px -4px; border: 0; border-top: 1px solid var(--stroke-divider); }
+.toast { right: 12px; bottom: calc(var(--size-taskbar-height) + 12px); width: min(var(--size-toast-width), calc(100% - 24px)); padding: 16px; }
+.toast .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+.toast .row span { flex: 1; }
+.toast p { margin: 4px 0 0; color: var(--text-secondary); }
+.osd { left: 0; right: 0; bottom: calc(var(--size-taskbar-height) + 24px); margin: 0 auto; width: var(--size-osd-width); height: var(--size-osd-height);
+       display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.osd .bar { flex: 1; height: 4px; border-radius: 2px; background: var(--control-strong-stroke); overflow: hidden; }
+.osd .bar span { display: block; height: 100%; background: var(--accent); }
+.osd output { width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.cover { position: absolute; inset: 0; z-index: 40; border-radius: 0; border: 0; box-shadow: none; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; text-align: center; }
+.lock { background: rgba(0, 0, 0, 0.18); color: #ffffff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+.lock .time { font-size: clamp(56px, 12vw, var(--size-lock-clock)); line-height: 1; font-weight: 600; }
+.lock .date { margin: 8px 0 32px; font-size: 20px; }
+.lock button { min-height: 32px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 4px; background: rgba(0, 0, 0, 0.35);
+               color: #ffffff; cursor: pointer; }
+.boot { background: #000000; color: #ffffff; }
+.boot img { width: var(--size-boot-logo); height: var(--size-boot-logo); }
+.boot .dots { display: flex; gap: 8px; margin: 48px 0 32px; }
+.boot .dots i { width: 6px; height: 6px; border-radius: 50%; background: #ffffff; animation: pulse 1.2s ease-in-out infinite; }
+.boot .dots i:nth-child(2) { animation-delay: 0.2s; } .boot .dots i:nth-child(3) { animation-delay: 0.4s; }
+.boot .dots i:nth-child(4) { animation-delay: 0.6s; } .boot .dots i:nth-child(5) { animation-delay: 0.8s; }
+@keyframes pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.boot button { min-height: 32px; padding: 0 16px; border: 1px solid #8a8a8a; border-radius: 4px; background: #1b1b1b; color: #ffffff; cursor: pointer; }
+.spec { margin: 1.5rem 0 0; }
+.spec h2 { margin: 0 0 0.5rem; font-size: 1.3rem; }
+.spec p, .spec li { color: var(--text-secondary); }
+[data-shot] .panel, [data-shot] .boot .dots i { animation: none; }
+@media (max-width: 52rem) {
+  .win { left: 8px; right: 8px; width: auto; transform: none; top: 8px; height: calc(100% - 72px); }
+  .win .navpane { display: none; }
+  .icons { display: none; }
+  .taskbar { grid-template-columns: auto minmax(0, 1fr); }
+  .taskbar .center { grid-column: 1; }
+  .taskbar .right { grid-column: 2; }
+  .taskbar .hide-narrow { display: none; }
+  .clock .date { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .boot .dots i { animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to the mockup</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../"><img src="../brand/logo.svg" alt="" width="28" height="28">{{name}}</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="../docs/">Documentation</a></li>
+        <li><a href="../blog/">Blog</a></li>
+        <li><a href="./" aria-current="page">Desktop mockup</a></li>
+        <li><a href="controls.html">Controls</a></li>
+        <li><a href="{{repo_url}}">Source code</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Desktop design mockup</h1>
+      <p>The {{name}} shell, drawn in the browser. Every colour, size, radius, motion and glass value on this page comes from <code>docs/design/tokens.json</code>, the same file the operating system compiles into <code>theme_tokens.h</code>; the <a href="../docs/design/shell.html">shell specification</a> says where each one goes. It is a reference picture, not the running system.</p>
+      <p>Open a surface below or from the taskbar. Each one also opens by address: add <code>#start</code>, <code>#quick</code>, <code>#cal</code>, <code>#ctx</code>, <code>#toast</code>, <code>#osd</code>, <code>#lock</code> or <code>#boot</code>, <code>?theme=light</code> for the light theme and <code>?shot</code> for a still render.</p>
+    </div>
+    <div class="controls">
+      <label>Theme
+        <select id="theme-choice">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+      <label>Glass strength
+        <select id="glass">
+          <option value="light">Light</option>
+          <option value="balanced" selected>Balanced (default)</option>
+          <option value="rich">Rich</option>
+        </select>
+      </label>
+      <fieldset class="surfaces">
+        <legend>Surfaces</legend>
+        <button class="chip" type="button" data-open="start" aria-expanded="false">Start</button>
+        <button class="chip" type="button" data-open="quick" aria-expanded="false">Quick settings</button>
+        <button class="chip" type="button" data-open="cal" aria-expanded="false">Calendar</button>
+        <button class="chip" type="button" data-open="ctx" aria-expanded="false">Context menu</button>
+        <button class="chip" type="button" data-open="toast" aria-expanded="false">Notification</button>
+        <button class="chip" type="button" data-open="osd" aria-expanded="false">Volume</button>
+        <button class="chip" type="button" data-open="lock" aria-expanded="false">Lock screen</button>
+        <button class="chip" type="button" data-open="boot" aria-expanded="false">Boot splash</button>
+      </fieldset>
+    </div>
+
+    <div class="screen" id="screen" role="region" aria-label="Mockup desktop" data-shot-date="{{release_date}}">
+      <ul class="icons" aria-label="Desktop icons">
+        <li><button type="button" aria-pressed="false"><img src="../icons/computer.svg" alt="">This PC</button></li>
+        <li><button type="button" aria-pressed="false"><img src="../icons/recycle_bin_empty.svg" alt="">Recycle Bin</button></li>
+        <li><button type="button" aria-pressed="false"><img src="../icons/user_folder.svg" alt="">User</button></li>
+        <li><button type="button" aria-pressed="false"><img src="../icons/network.svg" alt="">Network</button></li>
+        <li><button type="button" aria-pressed="false"><img src="../icons/control_panel.svg" alt="">Control Panel</button></li>
+      </ul>
+
+      <section class="win" id="explorer" aria-label="File Explorer window">
+        <div class="titlebar glass mat-frame">
+          <img src="../icons/file_explorer.svg" alt="">
+          <span>This PC</span>
+          <div class="caption">
+            <button type="button" aria-label="Minimize" data-win="min"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" fill="none"/></svg></button>
+            <button type="button" aria-label="Maximize"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" stroke="currentColor" fill="none"/></svg></button>
+            <button type="button" class="close" aria-label="Close" data-win="close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" fill="none"/></svg></button>
+          </div>
+        </div>
+        <div class="commandbar glass mat-frame">
+          <div class="address"><img src="../icons/computer.svg" alt="" width="16" height="16"><span>This PC</span></div>
+        </div>
+        <div class="content">
+          <nav class="navpane glass mat-frame" aria-label="Places">
+            <a href="#explorer" aria-current="page"><img src="../icons/computer.svg" alt="">This PC</a>
+            <a href="#explorer"><img src="../icons/folder_desktop.svg" alt="">Desktop</a>
+            <a href="#explorer"><img src="../icons/folder_documents.svg" alt="">Documents</a>
+            <a href="#explorer"><img src="../icons/folder_downloads.svg" alt="">Downloads</a>
+            <a href="#explorer"><img src="../icons/folder_pictures.svg" alt="">Pictures</a>
+            <a href="#explorer"><img src="../icons/network.svg" alt="">Network</a>
+          </nav>
+          <div class="pane">
+            <h2>Folders</h2>
+            <ul class="tiles">
+              <li><button type="button"><img src="../icons/folder_desktop.svg" alt="">Desktop</button></li>
+              <li><button type="button"><img src="../icons/folder_documents.svg" alt="">Documents</button></li>
+              <li><button type="button"><img src="../icons/folder_downloads.svg" alt="">Downloads</button></li>
+              <li><button type="button"><img src="../icons/folder_music.svg" alt="">Music</button></li>
+              <li><button type="button"><img src="../icons/folder_pictures.svg" alt="">Pictures</button></li>
+              <li><button type="button"><img src="../icons/folder_videos.svg" alt="">Videos</button></li>
+            </ul>
+            <h2>Devices and drives</h2>
+            <ul class="tiles">
+              <li><button type="button"><img src="../icons/drive_system.svg" alt="">System (C:)</button></li>
+              <li><button type="button"><img src="../icons/drive_removable.svg" alt="">USB drive (E:)</button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="statusbar">8 items</div>
+      </section>
+
+      <div class="taskbar glass mat-taskbar" role="group" aria-label="Taskbar">
+        <div class="center">
+          <button class="tb" type="button" data-open="start" aria-expanded="false" aria-label="Start"><img src="../icons/start.svg" alt=""></button>
+          <button class="tb search" type="button" data-open="start" data-focus="find" aria-expanded="false" aria-label="Search">
+            <svg class="big" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <button class="tb hide-narrow" type="button" aria-label="Task view">
+            <svg class="big" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="16" y="8" width="5" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </button>
+          <button class="tb focused" id="tb-explorer" type="button" aria-label="File Explorer" aria-pressed="true"><img src="../icons/file_explorer.svg" alt=""><span class="ind"></span></button>
+          <button class="tb" type="button" aria-label="Settings"><img src="../icons/settings.svg" alt=""></button>
+          <button class="tb hide-narrow" type="button" aria-label="Notepad"><img src="../icons/text_file.svg" alt=""><span class="ind"></span></button>
+        </div>
+        <div class="right">
+          <button class="tray" type="button" data-open="quick" aria-expanded="false" aria-label="Quick settings: network, volume and battery">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6a9.5 9.5 0 0 1 13 0M3.8 8.6a6.3 6.3 0 0 1 8.4 0M6.1 11.1a3 3 0 0 1 3.8 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="8" cy="13.4" r="1" fill="currentColor"/></svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="4.5" width="12.5" height="7" rx="1.5" stroke="currentColor" stroke-width="1.2" fill="none"/><rect x="2.5" y="6" width="7" height="4" fill="currentColor"/><path d="M14.5 7v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <button class="clock" type="button" data-open="cal" aria-expanded="false" aria-label="Clock and calendar">
+            <span class="time" data-clock="time">10:24</span><span class="date" data-clock="date">8/8/2028</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel start glass mat-start" id="panel-start" role="dialog" aria-label="Start" hidden>
+        <div class="body">
+          <label class="find">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.75" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M10 10l4.25 4.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <span class="visually-hidden">Search for apps, settings and documents</span>
+            <input id="find" type="text" placeholder="Search for apps, settings and documents">
+          </label>
+          <div class="row"><h2>Pinned</h2><button class="pill" type="button">All</button></div>
+          <ul class="pinned">
+            <li><button type="button"><img src="../icons/file_explorer.svg" alt="">File Explorer</button></li>
+            <li><button type="button"><img src="../icons/settings.svg" alt="">Settings</button></li>
+            <li><button type="button"><img src="../icons/control_panel.svg" alt="">Control Panel</button></li>
+            <li><button type="button"><img src="../icons/text_file.svg" alt="">Notepad</button></li>
+            <li><button type="button"><img src="../icons/folder_pictures.svg" alt="">Photos</button></li>
+            <li><button type="button"><img src="../icons/network.svg" alt="">Network</button></li>
+            <li><button type="button"><img src="../icons/folder_music.svg" alt="">Music</button></li>
+            <li><button type="button"><img src="../icons/folder_videos.svg" alt="">Videos</button></li>
+            <li><button type="button"><img src="../icons/exe_default.svg" alt="">Terminal</button></li>
+            <li><button type="button"><img src="../icons/file_archive.svg" alt="">Archives</button></li>
+            <li><button type="button"><img src="../icons/recycle_bin_empty.svg" alt="">Recycle Bin</button></li>
+            <li><button type="button"><img src="../icons/computer.svg" alt="">This PC</button></li>
+          </ul>
+          <div class="row"><h2>Recommended</h2><button class="pill" type="button">More</button></div>
+          <ul class="recent">
+            <li><button type="button"><img src="../icons/text_file.svg" alt=""><span>boot.conf<small>Edited today</small></span></button></li>
+            <li><button type="button"><img src="../icons/file_image.svg" alt=""><span>silk-dark.jpg<small>Yesterday</small></span></button></li>
+            <li><button type="button"><img src="../icons/file_archive.svg" alt=""><span>drivers.zip<small>Last week</small></span></button></li>
+            <li><button type="button"><img src="../icons/file_default.svg" alt=""><span>notes.md<small>Last week</small></span></button></li>
+          </ul>
+        </div>
+        <div class="foot">
+          <span class="user"><span class="avatar" aria-hidden="true">U</span>User</span>
+          <button class="round" type="button" aria-label="Power">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M4.4 3.8a5.5 5.5 0 1 0 7.2 0" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel flyout quick glass mat-flyout" id="panel-quick" role="dialog" aria-label="Quick settings" hidden>
+        <ul class="toggles">
+          <li><button type="button" aria-pressed="true" aria-label="Wi-Fi"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6a9.5 9.5 0 0 1 13 0M3.8 8.6a6.3 6.3 0 0 1 8.4 0M6.1 11.1a3 3 0 0 1 3.8 0" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="8" cy="13.4" r="1" fill="currentColor"/></svg></button><span aria-hidden="true">Wi-Fi</span></li>
+          <li><button type="button" aria-pressed="false" aria-label="Bluetooth"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7L8 15V1l3.5 3.5-7 7" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/></svg></button><span aria-hidden="true">Bluetooth</span></li>
+          <li><button type="button" aria-pressed="false" aria-label="Airplane mode"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v5L14 10v1.5L8 9.5V13l2 1.5V15L8 14.3 6 15v-.5L8 13V9.5L2 11.5V10l6-3.5" fill="currentColor"/></svg></button><span aria-hidden="true">Airplane mode</span></li>
+          <li><button type="button" aria-pressed="false" aria-label="Energy saver"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13c0-6 4-10 11-10-1 7-5 10-11 10zM3 13l5-5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></button><span aria-hidden="true">Energy saver</span></li>
+          <li><button type="button" aria-pressed="true" aria-label="Night light"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z" fill="currentColor"/></svg></button><span aria-hidden="true">Night light</span></li>
+          <li><button type="button" aria-pressed="false" aria-label="Accessibility"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="2.8" r="1.4" fill="currentColor"/><path d="M2.5 5.5L8 6.5l5.5-1M8 6.5v3.5M8 10l-2.5 4.5M8 10l2.5 4.5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></button><span aria-hidden="true">Accessibility</span></li>
+        </ul>
+        <div class="sliders">
+          <label><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span class="visually-hidden">Brightness</span><input type="range" min="0" max="100" value="70"></label>
+          <label><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg><span class="visually-hidden">Volume</span><input id="volume" type="range" min="0" max="100" value="46"></label>
+        </div>
+        <div class="foot">
+          <span>Battery 82%</span>
+          <button class="round" type="button" aria-label="Settings"><img src="../icons/settings.svg" alt="" width="16" height="16"></button>
+        </div>
+      </div>
+
+      <div class="panel flyout cal glass mat-flyout" id="panel-cal" role="dialog" aria-label="Notifications and calendar" hidden>
+        <div class="notes">
+          <div class="row"><h2>Notifications</h2><button class="pill" type="button">Clear all</button></div>
+          <p>No new notifications</p>
+        </div>
+        <div class="month">
+          <div class="row">
+            <h3 id="month-title">August 2028</h3>
+            <span>
+              <button class="round" type="button" aria-label="Previous month" data-month="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
+              <button class="round" type="button" aria-label="Next month" data-month="1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>
+            </span>
+          </div>
+          <table aria-labelledby="month-title">
+            <thead><tr><th scope="col" abbr="Sunday">Su</th><th scope="col" abbr="Monday">Mo</th><th scope="col" abbr="Tuesday">Tu</th><th scope="col" abbr="Wednesday">We</th><th scope="col" abbr="Thursday">Th</th><th scope="col" abbr="Friday">Fr</th><th scope="col" abbr="Saturday">Sa</th></tr></thead>
+            <tbody id="days"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel menu glass mat-menu" id="panel-ctx" role="menu" aria-label="Desktop" hidden>
+        <button type="button" role="menuitem">View</button>
+        <button type="button" role="menuitem">Sort by</button>
+        <button type="button" role="menuitem">Refresh</button>
+        <hr>
+        <button type="button" role="menuitem">New</button>
+        <hr>
+        <button type="button" role="menuitem">Display settings</button>
+        <button type="button" role="menuitem">Personalize</button>
+        <hr>
+        <button type="button" role="menuitem">Open in Terminal</button>
+        <button type="button" role="menuitem">Show more options <kbd>Shift+F10</kbd></button>
+      </div>
+
+      <div class="panel toast glass mat-flyout" id="panel-toast" role="dialog" aria-label="Notification" hidden>
+        <div class="row"><img src="../icons/settings.svg" alt="" width="16" height="16"><span>Settings</span>
+          <button class="round" type="button" aria-label="Dismiss" data-close><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" fill="none"/></svg></button></div>
+        <h2>Updates are ready</h2>
+        <p>Restart to finish installing them, or choose a time that suits you.</p>
+      </div>
+
+      <div class="panel osd glass mat-flyout" id="panel-osd" role="dialog" aria-label="Volume" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+        <div class="bar"><span id="osd-bar" style="width: 46%"></span></div>
+        <output id="osd-value" for="volume">46</output>
+      </div>
+
+      <div class="panel cover lock" id="panel-lock" role="dialog" aria-label="Lock screen" hidden>
+        <div class="time" data-clock="time">10:24</div>
+        <div class="date" data-clock="long">Tuesday, August 8</div>
+        <button type="button" data-close>Sign in</button>
+      </div>
+
+      <div class="panel cover boot" id="panel-boot" role="dialog" aria-label="Boot splash" hidden>
+        <img src="../brand/logo.svg" alt="{{name}}">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <button type="button" data-close>Continue to the desktop</button>
+      </div>
+    </div>
+
+    <div class="spec">
+      <h2>Reading this mockup</h2>
+      <ul>
+        <li>The taskbar, Start, the flyouts, the menu and the window frame are frosted glass. Their tint, blur, grain, saturation and edge highlight are the <code>material</code> tokens, switched by the glass strength above.</li>
+        <li>Lists, text and the window's content area are solid <code>window_bg</code>, so their contrast never depends on the wallpaper.</li>
+        <li>Under reduced motion every surface appears without animating.</li>
+      </ul>
+      <p>The <a href="controls.html">controls gallery</a> shows each control on its own.</p>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>{{name}} is free software under {{license}}.</p>
+    <a href="../docs/design/">Design documentation</a>
+    <a href="../docs/privacy.html">Privacy</a>
+  </div>
+</footer>
+<script src="../site.js"></script>
+<script>
+(function () {
+  'use strict';
+  var doc = document, root = doc.documentElement, screen = doc.getElementById('screen');
+  var shot = root.hasAttribute('data-shot');
+
+  // Theme and glass strength. Balanced is the default (no data-glass attribute).
+  var themeSel = doc.getElementById('theme-choice'), glassSel = doc.getElementById('glass');
+  themeSel.value = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  themeSel.addEventListener('change', function () {
+    root.setAttribute('data-theme', themeSel.value);
+    try { localStorage.setItem('theme', themeSel.value); } catch (e) { /* the choice lasts this page */ }
+  });
+  var g = /[?&]glass=(light|balanced|rich)\b/.exec(location.search);
+  function setGlass(v) {
+    if (v === 'balanced') root.removeAttribute('data-glass'); else root.setAttribute('data-glass', v);
+    glassSel.value = v;
+  }
+  if (g) setGlass(g[1]);
+  glassSel.addEventListener('change', function () { setGlass(glassSel.value); });
+
+  // Clock and calendar. A still render (?shot) shows the planned release date.
+  var fixed = screen.getAttribute('data-shot-date');
+  function now() {
+    if (shot && fixed) { var p = fixed.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 10, 24); }
+    return new Date();
+  }
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function tick() {
+    var d = now(), hh = d.getHours(), mm = d.getMinutes();
+    var time = hh + ':' + (mm < 10 ? '0' : '') + mm;
+    var date = (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear();
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-clock]'), function (el) {
+      var kind = el.getAttribute('data-clock');
+      el.textContent = kind === 'time' ? time : kind === 'date' ? date : DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
+    });
+  }
+  tick();
+  if (!shot) setInterval(tick, 15000);
+  var shown = now();
+  shown = new Date(shown.getFullYear(), shown.getMonth(), 1);
+  function month() {
+    var today = now(), y = shown.getFullYear(), m = shown.getMonth();
+    doc.getElementById('month-title').textContent = MONTHS[m] + ' ' + y;
+    var start = new Date(y, m, 1 - new Date(y, m, 1).getDay()), rows = '';
+    for (var w = 0; w < 6; w++) {
+      rows += '<tr>';
+      for (var k = 0; k < 7; k++) {
+        var day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + k);
+        var cls = day.getMonth() !== m ? 'out' : '';
+        if (day.toDateString() === today.toDateString()) cls += ' today';
+        rows += '<td class="' + cls + '"><span' + (cls.indexOf('today') !== -1 ? ' aria-current="date"' : '') + '>' + day.getDate() + '</span></td>';
+      }
+      rows += '</tr>';
+    }
+    doc.getElementById('days').innerHTML = rows;
+  }
+  month();
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-month]'), function (b) {
+    b.addEventListener('click', function () {
+      shown = new Date(shown.getFullYear(), shown.getMonth() + Number(b.getAttribute('data-month')), 1);
+      month();
+    });
+  });
+
+  // Surfaces: one open at a time; Escape or a click outside closes it.
+  var NAMES = ['start', 'quick', 'cal', 'ctx', 'toast', 'osd', 'lock', 'boot'];
+  var current = null, opener = null;
+  function panel(name) { return doc.getElementById('panel-' + name); }
+  function mark(name, on) {
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-open="' + name + '"]'), function (b) {
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+  }
+  function close(restore) {
+    if (!current) return;
+    panel(current).hidden = true;
+    mark(current, false);
+    var back = opener;
+    current = null;
+    opener = null;
+    if (history.replaceState && NAMES.indexOf(location.hash.slice(1)) !== -1) history.replaceState(null, '', location.pathname + location.search);
+    if (restore && back && back.focus) back.focus();
+  }
+  function open(name, from, focusIn, at) {
+    if (current === name) { close(true); return; }
+    close(false);
+    var p = panel(name);
+    if (!p) return;
+    current = name;
+    opener = from || null;
+    if (name === 'ctx') {
+      var r = screen.getBoundingClientRect(), x = at ? at[0] - r.left : r.width / 2 - 128, y = at ? at[1] - r.top : r.height / 3;
+      p.style.left = Math.max(8, Math.min(x, r.width - 264)) + 'px';
+      p.style.top = Math.max(8, Math.min(y, r.height - 360)) + 'px';
+    }
+    p.hidden = false;
+    mark(name, true);
+    if (history.replaceState) history.replaceState(null, '', '#' + name);
+    if (focusIn) {
+      var target = from && from.getAttribute('data-focus') ? doc.getElementById(from.getAttribute('data-focus'))
+        : p.querySelector('[role="menuitem"], input, button');
+      if (target) target.focus();
+    }
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-open]'), function (b) {
+    b.addEventListener('click', function () { open(b.getAttribute('data-open'), b, true); });
+  });
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-close]'), function (b) {
+    b.addEventListener('click', function () { close(true); });
+  });
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && current) { e.preventDefault(); close(true); }
+  });
+  doc.addEventListener('pointerdown', function (e) {
+    if (!current) return;
+    var t = e.target;
+    if (panel(current).contains(t) || (t.closest && t.closest('[data-open="' + current + '"]'))) return;
+    close(false);
+  });
+  doc.addEventListener('focusin', function (e) {
+    if (!current || current === 'lock' || current === 'boot') return;
+    var t = e.target;
+    if (panel(current).contains(t) || (t.closest && t.closest('[data-open="' + current + '"]'))) return;
+    close(false);
+  });
+  // The desktop menu: right click, or Shift+F10 and the menu key on a desktop icon.
+  screen.addEventListener('contextmenu', function (e) {
+    if (e.target.closest && e.target.closest('.win, .taskbar, .panel')) return;
+    e.preventDefault();
+    open('ctx', e.target.closest ? e.target.closest('button') : null, false, [e.clientX, e.clientY]);
+  });
+  var ctx = panel('ctx');
+  ctx.addEventListener('keydown', function (e) {
+    var items = Array.prototype.slice.call(ctx.querySelectorAll('[role="menuitem"]')), i = items.indexOf(doc.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      i = e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+      items[i].focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      items[e.key === 'Home' ? 0 : items.length - 1].focus();
+    }
+  });
+  ctx.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[role="menuitem"]')) close(true); });
+  Array.prototype.forEach.call(doc.querySelectorAll('.icons button'), function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(doc.querySelectorAll('.icons button'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+        e.preventDefault();
+        var r = b.getBoundingClientRect();
+        open('ctx', b, true, [r.right, r.top + 16]);
+      }
+    });
+  });
+
+  // Quick settings toggles and the volume overlay.
+  Array.prototype.forEach.call(doc.querySelectorAll('.toggles button'), function (b) {
+    b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+  });
+  var vol = doc.getElementById('volume');
+  function volume() { doc.getElementById('osd-bar').style.width = vol.value + '%'; doc.getElementById('osd-value').textContent = vol.value; }
+  vol.addEventListener('input', volume);
+
+  // The File Explorer window: close and minimize hide it, its taskbar button brings it back.
+  var win = doc.getElementById('explorer'), tbx = doc.getElementById('tb-explorer');
+  Array.prototype.forEach.call(win.querySelectorAll('[data-win]'), function (b) {
+    b.addEventListener('click', function () { win.hidden = true; tbx.classList.remove('focused'); tbx.setAttribute('aria-pressed', 'false'); tbx.focus(); });
+  });
+  tbx.addEventListener('click', function () {
+    win.hidden = !win.hidden;
+    tbx.classList.toggle('focused', !win.hidden);
+    tbx.setAttribute('aria-pressed', win.hidden ? 'false' : 'true');
+  });
+
+  // A surface named in the address opens on load, without taking focus.
+  function fromHash() {
+    var name = location.hash.slice(1);
+    if (NAMES.indexOf(name) !== -1 && name !== current) open(name, null, false);
+  }
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+})();
+</script>
+</body>
+</html>

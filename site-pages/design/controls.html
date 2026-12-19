@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls gallery | {{name}}</title>
+<meta name="description" content="Every {{name}} control in its states, in the dark and light themes, drawn from the design tokens the operating system compiles in.">
+<link rel="canonical" href="{{site_url}}/design/controls.html">
+<link rel="icon" href="../brand/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../brand/logo-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../brand/logo-256.png">
+<meta name="theme-color" content="#202020">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:image" content="{{site_url}}/brand/desktop-screenshot.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function () { var t = null, p = /[?&]theme=(light|dark)\b/.exec(location.search);
+  if (p) t = p[1]; else { try { t = localStorage.getItem('theme'); } catch (e) { t = null; } }
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t); })();</script>
+{{analytics_head}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<style>
+.intro { padding: 2rem 0 1rem; }
+.intro h1 { margin: 0 0 0.5rem; font-size: 2rem; line-height: 1.2; }
+.intro p { margin: 0; max-width: 48rem; color: var(--text-secondary); }
+.themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.board { padding: 1.5rem; border-radius: var(--radius-card); border: 1px solid var(--stroke-surface); background: var(--window-bg);
+         color: var(--text-primary); font-size: 14px; line-height: 20px; }
+.board > h2 { margin: 0 0 1rem; font-size: 20px; line-height: 28px; }
+.group { margin: 0 0 1.5rem; }
+.group h3 { margin: 0 0 0.6rem; font-size: 14px; line-height: 20px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
+.row + .row { margin-top: var(--space-m); }
+
+.btn { min-width: var(--size-control-min-width); height: var(--size-control-height); padding: 0 var(--size-control-padding-x);
+       border: 1px solid var(--stroke-control); border-radius: var(--radius-control); background: var(--control-fill);
+       color: var(--text-primary); font: inherit; cursor: pointer; transition: background var(--motion-fast) linear; }
+.btn:hover { background: var(--control-fill-hover); }
+.btn:active { background: var(--control-fill-pressed); color: var(--text-secondary); }
+.btn.accent { border-color: var(--accent); background: var(--accent); color: var(--text-on-accent); }
+.btn.accent:hover { background: var(--accent-hover); }
+.btn.accent:active { background: var(--accent-pressed); color: var(--text-on-accent); }
+.btn.subtle { min-width: 0; border-color: transparent; background: transparent; }
+.btn.subtle:hover { background: var(--subtle-fill-hover); }
+.btn.subtle:active { background: var(--subtle-fill-pressed); }
+.btn:disabled { background: var(--control-fill-disabled); color: var(--text-disabled); cursor: default; }
+
+.switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; position: relative; width: var(--size-toggle-width); height: var(--size-toggle-height);
+                margin: 0; border: 1px solid var(--control-strong-stroke); border-radius: var(--radius-toggle); background: transparent; cursor: pointer; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 4px; width: var(--size-toggle-knob); height: var(--size-toggle-knob);
+                       border-radius: 50%; background: var(--toggle-knob-off);
+                       transition: left var(--motion-normal) var(--ease-decelerate); }
+.switch input:checked { border-color: var(--accent); background: var(--accent); }
+.switch input:checked::after { left: 22px; background: var(--text-on-accent); }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; width: var(--size-check-box);
+               height: var(--size-check-box); margin: 0; border: 1px solid var(--control-strong-stroke); border-radius: var(--radius-check-box);
+               background: var(--control-fill); cursor: pointer; }
+.check input:checked, .check input:indeterminate { border-color: var(--accent); background: var(--accent); }
+.check input:checked::after { content: ""; width: 10px; height: 5px; margin-top: -3px; border: solid var(--text-on-accent); border-width: 0 0 2px 2px;
+                              transform: rotate(-45deg); }
+.check input:indeterminate::after { content: ""; width: 10px; height: 2px; background: var(--text-on-accent); }
+.check input[type="radio"] { border-radius: 50%; }
+.check input[type="radio"]:checked::after { width: var(--size-radio-dot); height: var(--size-radio-dot); margin: 0; border: 0; border-radius: 50%;
+                                             transform: none; background: var(--text-on-accent); }
+.slider { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 20rem; }
+.slider input { flex: 1; accent-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 20rem; }
+.field input, .field select { height: var(--size-control-height); padding: 0 10px; border: 1px solid var(--stroke-control);
+                              border-bottom-color: var(--control-underline); border-radius: var(--radius-control); background: var(--control-fill);
+                              color: var(--text-primary); font: inherit; }
+.field input::placeholder { color: var(--text-secondary); opacity: 1; }
+.field input:focus { background: var(--control-fill-input-active); box-shadow: inset 0 -2px 0 var(--accent); }
+.field input:focus-visible { box-shadow: inset 0 -2px 0 var(--accent), 0 0 0 1px var(--focus-inner); }
+.field select option { background: var(--window-bg); color: var(--text-primary); }
+.field input[type="search"] { border-radius: var(--radius-search-box); padding: 0 14px; }
+
+.progress { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 20rem; }
+.bar { position: relative; height: var(--size-progress-bar); }
+.bar::before { content: ""; position: absolute; left: 0; right: 0; top: 1px; height: var(--size-progress-track); background: var(--control-strong-stroke); }
+.bar span { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px; background: var(--accent); }
+.bar.busy span { width: 30%; animation: sweep 2s var(--ease-standard) infinite; }
+@keyframes sweep { from { left: -30%; } to { left: 100%; } }
+.bar.busy { overflow: hidden; }
+.ring { width: 32px; height: 32px; animation: spin 1.3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.info { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 12px 16px; margin: 0 0 8px; border-radius: var(--radius-control);
+        border: 1px solid var(--stroke-card); }
+.info svg { width: 16px; height: 16px; margin-top: 2px; flex: none; }
+.info strong { margin-right: 8px; }
+.info.success { background: var(--status-success-bg); } .info.success svg { color: var(--status-success); }
+.info.caution { background: var(--status-caution-bg); } .info.caution svg { color: var(--status-caution); }
+.info.critical { background: var(--status-critical-bg); } .info.critical svg { color: var(--status-critical); }
+.info.note { background: var(--card-bg); } .info.note svg { color: var(--status-info); }
+
+.card { padding: 16px; border: 1px solid var(--stroke-card); border-radius: var(--radius-card); background: var(--card-bg); box-shadow: var(--elev-card); }
+.setting { display: flex; align-items: center; gap: 16px; min-height: var(--size-settings-card-min-height); padding: 0 16px; margin-bottom: 4px;
+           border: 1px solid var(--stroke-card); border-radius: var(--radius-card); background: var(--card-bg); }
+.setting svg { width: 20px; height: 20px; flex: none; }
+.setting div { flex: 1; }
+.setting small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+
+.tabs { display: flex; align-items: flex-end; height: 40px; padding: 0 4px; gap: 0; }
+.tabs [role="tab"] { height: var(--size-tab-height); padding: 0 16px; border: 0; border-right: 1px solid var(--stroke-divider); background: transparent;
+                     color: var(--text-primary); font: inherit; cursor: pointer; }
+.tabs [role="tab"]:hover { background: var(--subtle-fill-hover); }
+.tabs [role="tab"][aria-selected="true"] { border-right-color: transparent; border-radius: var(--radius-overlay) var(--radius-overlay) 0 0; background: var(--layer-bg); font-weight: 600; }
+.tabpanel { padding: 12px 16px; border-radius: 0 var(--radius-overlay) var(--radius-overlay) var(--radius-overlay); background: var(--layer-bg); }
+
+.list { margin: 0; padding: 4px; list-style: none; max-width: 20rem; border: 1px solid var(--stroke-card); border-radius: var(--radius-card); }
+.list [role="option"] { position: relative; display: flex; align-items: center; height: var(--size-list-item-height); padding: 0 12px; border-radius: var(--radius-control); cursor: pointer; }
+.list [role="option"]:hover { background: var(--subtle-fill-hover); }
+.list [role="option"][aria-selected="true"] { background: var(--subtle-fill-hover); }
+.list [role="option"][aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 8px; width: var(--size-selection-pill-width);
+                                                       height: var(--size-selection-pill-height); border-radius: 2px; background: var(--accent); }
+.tip { display: inline-block; max-width: var(--size-tooltip-max-width); padding: 5px 8px; border: 1px solid var(--stroke-surface);
+       border-radius: var(--radius-tooltip); background: var(--window-bg-inactive); box-shadow: var(--elev-tooltip); font-size: 12px; line-height: 16px; }
+.dialog { max-width: var(--size-dialog-max-width); border: 1px solid var(--stroke-surface); border-radius: var(--radius-dialog); overflow: hidden;
+          box-shadow: var(--elev-flyout); background: var(--window-bg); }
+.dialog .body { padding: var(--size-dialog-padding); }
+.dialog h4 { margin: 0 0 12px; font-size: 20px; line-height: 28px; }
+.dialog p { margin: 0; }
+.dialog .footer { display: flex; justify-content: flex-end; gap: 8px; padding: 24px; background: var(--window-bg-inactive); border-top: 1px solid var(--stroke-divider); }
+.dialog .footer .btn { flex: 1; max-width: 50%; }
+@media (max-width: 60rem) { .themes { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .bar.busy span, .ring { animation: none; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../"><img src="../brand/logo.svg" alt="" width="28" height="28">{{name}}</a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="../docs/">Documentation</a></li>
+        <li><a href="../blog/">Blog</a></li>
+        <li><a href="./">Desktop mockup</a></li>
+        <li><a href="controls.html" aria-current="page">Controls</a></li>
+        <li><a href="{{repo_url}}">Source code</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to the light theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3a7 7 0 1 0 0 14z" fill="currentColor"/><circle cx="10" cy="10" r="6.25" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+  </div>
+</header>
+<main id="content" tabindex="-1">
+  <div class="wrap">
+    <div class="intro">
+      <h1>Controls gallery</h1>
+      <p>Each control from the <a href="../docs/design/controls.html">controls specification</a>, in its states, in the dark and the light theme side by side. Sizes, radii, fills and motion come from <code>docs/design/tokens.json</code>; the controls here are live, so hover, press and keyboard focus show their states.</p>
+    </div>
+    <div class="themes" id="themes"></div>
+    <template id="board">
+      <section class="board">
+        <h2 data-title>Dark theme</h2>
+        <div class="group">
+          <h3>Buttons</h3>
+          <div class="row">
+            <button class="btn" type="button">Standard</button>
+            <button class="btn accent" type="button">Accent</button>
+            <button class="btn subtle" type="button">Subtle</button>
+            <button class="btn" type="button" disabled>Disabled</button>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Toggle switch</h3>
+          <div class="row">
+            <label class="switch"><input type="checkbox" role="switch" checked>On</label>
+            <label class="switch"><input type="checkbox" role="switch">Off</label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Check boxes and radio buttons</h3>
+          <div class="row">
+            <label class="check"><input type="checkbox" checked>Checked</label>
+            <label class="check"><input type="checkbox" data-indeterminate>Some</label>
+            <label class="check"><input type="checkbox">Unchecked</label>
+          </div>
+          <div class="row" role="radiogroup" data-radio>
+            <label class="check"><input type="radio" checked>Light</label>
+            <label class="check"><input type="radio">Balanced</label>
+            <label class="check"><input type="radio">Rich</label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Slider</h3>
+          <label class="slider"><span>Volume</span><input type="range" min="0" max="100" value="60"></label>
+        </div>
+        <div class="group">
+          <h3>Text, search and combo boxes</h3>
+          <div class="row">
+            <label class="field"><span>Name</span><input type="text" placeholder="Type a name"></label>
+            <label class="field"><span>Search</span><input type="search" placeholder="Search"></label>
+            <label class="field"><span>Glass strength</span><select><option>Light</option><option selected>Balanced</option><option>Rich</option></select></label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Progress</h3>
+          <div class="row">
+            <div class="progress">
+              <div class="bar" role="progressbar" aria-label="Copying files" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span style="width: 62%"></span></div>
+              <div class="bar busy" role="progressbar" aria-label="Preparing"><span></span></div>
+            </div>
+            <svg class="ring" viewBox="0 0 32 32" role="img" aria-label="Working"><circle cx="16" cy="16" r="13.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="60 100"/></svg>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Info bars</h3>
+          <p class="info note"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 7v4.5M8 4.5v.5" stroke="var(--window-bg)" stroke-width="1.6" stroke-linecap="round"/></svg><span><strong>Information</strong>A restart applies the new driver.</span></p>
+          <p class="info success"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.2 2.2 4.2-4.4" stroke="var(--window-bg)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><strong>Success</strong>The backup finished.</span></p>
+          <p class="info caution"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l7 13H1z" fill="currentColor"/><path d="M8 6v4M8 12v.4" stroke="var(--window-bg)" stroke-width="1.6" stroke-linecap="round"/></svg><span><strong>Caution</strong>The disk is almost full.</span></p>
+          <p class="info critical"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--window-bg)" stroke-width="1.6" stroke-linecap="round"/></svg><span><strong>Error</strong>The device stopped responding.</span></p>
+        </div>
+        <div class="group">
+          <h3>Settings row and card</h3>
+          <div class="setting">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 17h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div>Transparency effects<small>Windows and surfaces appear frosted</small></div>
+            <label class="switch"><input type="checkbox" role="switch" checked><span class="visually-hidden">Transparency effects</span></label>
+          </div>
+          <div class="card">A card holds related settings or content on <code>card_bg</code>.</div>
+        </div>
+        <div class="group">
+          <h3>Tabs</h3>
+          <div class="tabs" role="tablist" aria-label="Documents">
+            <button type="button" role="tab" aria-selected="true">notes.md</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1">boot.conf</button>
+          </div>
+          <div class="tabpanel" role="tabpanel">The selected tab joins the content below it.</div>
+        </div>
+        <div class="group">
+          <h3>List view</h3>
+          <ul class="list" role="listbox" aria-label="Folders" tabindex="0">
+            <li role="option" aria-selected="false">Desktop</li>
+            <li role="option" aria-selected="true">Documents</li>
+            <li role="option" aria-selected="false">Downloads</li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Tooltip and dialog</h3>
+          <p><span class="tip">Copy the selection (Ctrl+C)</span></p>
+          <div class="dialog" role="group" aria-label="Example dialog">
+            <div class="body"><h4>Delete this file?</h4><p>It moves to the Recycle Bin, where you can restore it.</p></div>
+            <div class="footer"><button class="btn accent" type="button">Delete</button><button class="btn" type="button">Cancel</button></div>
+          </div>
+        </div>
+      </section>
+    </template>
+    <noscript><p>The gallery is drawn twice, once per theme, by a script on this page.</p></noscript>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>{{name}} is free software under {{license}}.</p>
+    <a href="../docs/design/controls.html">Controls specification</a>
+    <a href="../docs/privacy.html">Privacy</a>
+  </div>
+</footer>
+<script src="../site.js"></script>
+<script>
+(function () {
+  'use strict';
+  // One board per theme, from the same template, so the two can never differ.
+  var tpl = document.getElementById('board'), host = document.getElementById('themes'), n = 0;
+  ['dark', 'light'].forEach(function (theme) {
+    var board = tpl.content.firstElementChild.cloneNode(true);
+    board.setAttribute('data-theme', theme);
+    board.setAttribute('aria-labelledby', 'board-' + theme);
+    var title = board.querySelector('[data-title]');
+    title.id = 'board-' + theme;
+    title.textContent = theme === 'dark' ? 'Dark theme' : 'Light theme';
+    Array.prototype.forEach.call(board.querySelectorAll('[data-indeterminate]'), function (c) { c.indeterminate = true; });
+    Array.prototype.forEach.call(board.querySelectorAll('[data-radio] input'), function (r) { r.name = 'strength-' + theme; });
+    host.appendChild(board);
+    n++;
+  });
+  // List view selection and tab switching, by mouse and keyboard.
+  Array.prototype.forEach.call(document.querySelectorAll('.list'), function (list) {
+    var opts = list.querySelectorAll('[role="option"]');
+    function pick(o) { Array.prototype.forEach.call(opts, function (x) { x.setAttribute('aria-selected', x === o ? 'true' : 'false'); }); }
+    Array.prototype.forEach.call(opts, function (o) { o.addEventListener('click', function () { pick(o); }); });
+    list.addEventListener('keydown', function (e) {
+      var i = Array.prototype.findIndex.call(opts, function (o) { return o.getAttribute('aria-selected') === 'true'; });
+      if (e.key === 'ArrowDown') { e.preventDefault(); pick(opts[Math.min(opts.length - 1, i + 1)]); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); pick(opts[Math.max(0, i - 1)]); }
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[role="tablist"]'), function (tl) {
+    var tabs = tl.querySelectorAll('[role="tab"]');
+    function pick(t) {
+      Array.prototype.forEach.call(tabs, function (x) {
+        x.setAttribute('aria-selected', x === t ? 'true' : 'false');
+        x.tabIndex = x === t ? 0 : -1;
+      });
+      t.focus();
+    }
+    Array.prototype.forEach.call(tabs, function (t, i) {
+      t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') pick(tabs[(i + 1) % tabs.length]);
+        if (e.key === 'ArrowLeft') pick(tabs[(i - 1 + tabs.length) % tabs.length]);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
