@@ -33,13 +33,17 @@ jobs:
           fetch-depth: 0
       - name: Import
         run: python3 scripts/import_os.py --os os-src
+      - name: Draw a title card for any new release
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/blog_covers.py
       - name: Check the site still builds
         run: python3 scripts/build.py --check
       - name: Commit and redeploy when anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add docs os
+          git add docs os blog/images/covers
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

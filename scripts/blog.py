@@ -29,6 +29,7 @@ CHANGELOG = B.ROOT / "os" / "CHANGELOG.md"
 BLOG = B.ROOT / "blog"
 POSTS = BLOG / "posts"
 TEMPLATE = B.SITE_SRC / "blog-template.html"
+COVERS = BLOG / "images" / "covers"   # <slug>.jpg title cards, made by scripts/blog_covers.py
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif")
 # parser-allow: the changelog's own release heading shape, `## <title> (YYYY-MM-DD)`
 RELEASE_RE = re.compile(r"^##\s+(?P<title>.+?)\s*\((?P<date>\d{4}-\d{2}-\d{2})\)\s*$")
@@ -42,6 +43,7 @@ class Post:
         self.title = self.summary = self.image = ""
         self.intro = ""
         self.intro_src = ""
+        self.cover = ""
 
     @property
     def url(self) -> str:
@@ -159,6 +161,21 @@ def page(tpl: str, values: dict[str, str]) -> bytes:
     return re.sub(r"%([A-Z_]+)%", lambda m: values.get(m.group(1), m.group(0)), tpl).encode("utf-8")
 
 
+def load_posts(errors: list[str]) -> list[Post]:
+    """Every post with its own words read and its title, summary and image settled."""
+    posts = read_changelog(errors)
+    for p in posts:
+        read_intro(p, errors)
+        if not p.title:
+            p.title = f"{p.heading}: {long_date(p.date)}" if p.heading.lower() != "development" \
+                else f"Development drop, {long_date(p.date)}"
+        if not p.summary:
+            p.summary = changes_summary(p)
+        p.cover = f"images/covers/{p.slug}.jpg" if (COVERS / f"{p.slug}.jpg").is_file() else ""
+        p.image = p.image or p.cover
+    return posts
+
+
 def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tuple[bytes, str]]:
     """{site path: (bytes, source key)}. The source key of a generated page is
     added to ``dates`` so the sitemap gives it the post's date as lastmod."""
@@ -166,9 +183,7 @@ def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tu
         errors.append("site-pages/blog-template.html is missing")
         return {}
     tpl = B.render_template(TEMPLATE.read_text(encoding="utf-8"), facts, "site-pages/blog-template.html", errors)
-    posts = read_changelog(errors)
-    for p in posts:
-        read_intro(p, errors)
+    posts = load_posts(errors)
     known = {f"{p.slug}.md" for p in posts}
     for f in sorted(POSTS.glob("*.md")) if POSTS.is_dir() else ():
         if f.name not in known:
@@ -183,11 +198,6 @@ def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tu
         ids: dict[str, int] = {"what-changed": 1}
         intro = render_md(p.intro, POSTS, where, errors, ids) if p.intro else ""
         changes = render_md(p.body, POSTS, f"os/CHANGELOG.md ({p.heading} {p.date})", errors, ids)
-        if not p.title:
-            p.title = f"{p.heading}: {long_date(p.date)}" if p.heading.lower() != "development" \
-                else f"Development drop, {long_date(p.date)}"
-        if not p.summary:
-            p.summary = changes_summary(p)
         newer, older = (posts[i - 1] if i else None), (posts[i + 1] if i + 1 < len(posts) else None)
         nav = "".join([
             f'<a href="../{older.slug}/">&larr; {html.escape(older.title)}</a>' if older else "<span></span>",
@@ -198,7 +208,9 @@ def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tu
                 f'<h1>{html.escape(p.title)}</h1>\n'
                 f'<p class="meta"><time datetime="{p.date}">{long_date(p.date)}</time> &middot; '
                 f'<a href="{html.escape(facts["repo_url"])}/blob/main/CHANGELOG.md">from the changelog</a></p>\n'
-                + (f'<div class="intro">\n{intro}</div>\n<h2 id="what-changed">What changed</h2>\n' if intro else "")
+                + (f'<div class="intro">\n{intro}</div>\n<h2 id="what-changed">What changed</h2>\n' if intro
+                   else f'<figure><img src="../{html.escape(p.image)}" alt="" width="1200" height="630"></figure>\n'
+                   if p.image else "")
                 + changes
                 + f'<nav class="post-nav" aria-label="More posts">{nav}</nav>')
         key = f"blog:{p.slug}"
