@@ -15,7 +15,13 @@ dates, so do not clone with `--depth`.
 ```sh
 python scripts/build.py            # build into build/site/
 python scripts/build.py --check    # build in memory and fail on any drift
-python -m http.server -d build/site 8000
+```
+
+While editing, run the live server instead: it rebuilds on every change to the
+sources and reloads the open browser tabs.
+
+```sh
+python scripts/serve.py          # http://127.0.0.1:8000/
 ```
 
 ## What lives where
