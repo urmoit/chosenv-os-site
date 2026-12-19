@@ -117,12 +117,12 @@ def read_intro(post: Post, errors: list[str]) -> None:
         errors.append(f"{rel}: image: {post.image} is not a file under blog/")
 
 
-def render_md(text: str, base: Path, where: str, errors: list[str]) -> str:
+def render_md(text: str, base: Path, where: str, errors: list[str], used: dict[str, int] | None = None) -> str:
     """Markdown to HTML, every heading given its GitHub-style id and every relative
     image checked to exist under blog/ (where it is published unchanged)."""
     md = B.make_md()
     tokens = md.parse(text, {})
-    used: dict[str, int] = {}
+    used = {} if used is None else used   # shared by the parts of one page, so no id repeats
     for i, tok in enumerate(tokens):
         if tok.type == "heading_open":
             slug = B.github_slug(tokens[i + 1].content)
@@ -180,8 +180,9 @@ def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tu
 
     for i, p in enumerate(posts):
         where = p.intro_src or "os/CHANGELOG.md"
-        intro = render_md(p.intro, POSTS, where, errors) if p.intro else ""
-        changes = render_md(p.body, POSTS, f"os/CHANGELOG.md ({p.heading} {p.date})", errors)
+        ids: dict[str, int] = {"what-changed": 1}
+        intro = render_md(p.intro, POSTS, where, errors, ids) if p.intro else ""
+        changes = render_md(p.body, POSTS, f"os/CHANGELOG.md ({p.heading} {p.date})", errors, ids)
         if not p.title:
             p.title = f"{p.heading}: {long_date(p.date)}" if p.heading.lower() != "development" \
                 else f"Development drop, {long_date(p.date)}"
@@ -192,7 +193,8 @@ def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tu
             f'<a href="../{older.slug}/">&larr; {html.escape(older.title)}</a>' if older else "<span></span>",
             f'<a href="../{newer.slug}/">{html.escape(newer.title)} &rarr;</a>' if newer else "<span></span>",
         ])
-        body = (f'<p class="kicker">{html.escape(p.heading)}</p>\n'
+        kicker = "Development drop" if p.heading.lower() == "development" else p.heading
+        body = (f'<p class="kicker">{html.escape(kicker)}</p>\n'
                 f'<h1>{html.escape(p.title)}</h1>\n'
                 f'<p class="meta"><time datetime="{p.date}">{long_date(p.date)}</time> &middot; '
                 f'<a href="{html.escape(facts["repo_url"])}/blob/main/CHANGELOG.md">from the changelog</a></p>\n'
