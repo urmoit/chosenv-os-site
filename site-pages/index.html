@@ -58,6 +58,7 @@ section > .wrap > p.intro { margin: 0 0 1.75rem; max-width: 46rem; color: var(--
 .pillars li { padding-left: 1rem; border-left: 3px solid var(--accent); }
 .pillars strong { display: block; margin-bottom: 0.25rem; }
 .pillars span { color: var(--text-secondary); }
+.specs { margin-top: 1.75rem; }
 .faq details { margin: 0 0 0.75rem; border: 1px solid var(--stroke-surface); border-radius: 8px; background: var(--card-bg); }
 .faq summary { padding: 0.9rem 1.1rem; cursor: pointer; font-weight: 600; border-radius: 8px; }
 .faq summary:focus-visible { outline-offset: -3px; box-shadow: inset 0 0 0 4px var(--focus-inner); }
@@ -127,6 +128,24 @@ section > .wrap > p.intro { margin: 0 0 1.75rem; max-width: 46rem; color: var(--
       <div class="features">
 {{feature_cards}}
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="requirements-heading">
+    <div class="wrap">
+      <h2 id="requirements-heading">Size and system requirements</h2>
+      <p class="intro">There is no public download yet; these are the sizes and minimums of the current development build.</p>
+      <ul class="stats">
+        <li><strong>About 65 MB</strong><span>bootable ISO</span></li>
+        <li><strong>768 MB</strong><span>full disk image, for a virtual machine or a USB stick of 1 GB or more</span></li>
+        <li><strong>256 MB</strong><span>memory at minimum, 512 MB recommended</span></li>
+      </ul>
+      <ul class="pillars specs">
+        <li><strong>Processor</strong><span>64-bit x86 (Intel or AMD) with NX, SSE2, SYSCALL and CMPXCHG16B. One core is enough.</span></li>
+        <li><strong>Firmware</strong><span>UEFI, with Secure Boot turned off. Legacy BIOS does not boot.</span></li>
+        <li><strong>Storage</strong><span>A SATA (AHCI) disk is the best-tested choice in a virtual machine.</span></li>
+        <li><strong>Virtual machines</strong><span>QEMU and VirtualBox, with EFI enabled. See <a href="docs/getting-started/">getting started</a>.</span></li>
+      </ul>
     </div>
   </section>
 
