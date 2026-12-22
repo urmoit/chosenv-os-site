@@ -62,7 +62,7 @@ title: "TODO-14 -- Boot Diagnostics, Heartbeat & Spinner"
 | 💎  |   3   | POST-style hex code display                                   | §2                                 |  [x]   |
 | 💎  |   4   | Alive blink / visual heartbeat                                | permanently deferred; hang=TODO-23 |  [/]   |
 | 💎  |   5   | Panic forensic evidence                                       | §2                                 |  [/]   |
-| ⭐  |   6   | Panic QR code                                                 | §5; T03 §14 (QR seed)              |  [ ]   |
+| ⭐  |   6   | Panic QR code                                                 | §5; T03 §14 (QR seed)              |  [/]   |
 | 💎  |   7   | System-wide multi-instance spinner                            | D08 T08 §8 (compositor)            |  [ ]   |
 | ⭐  |   8   | Runtime vital signs strip                                     | D02 T25 §7 (CPU accounting)        |  [ ]   |
 | 💎  |   9   | Boot timeline visualization/import                            | §2                                 |  [/]   |

@@ -102,6 +102,8 @@ def render(rel: str, text: str, pages: set[str], files: set[str]) -> dict:
     slugger, toc, sections = B.Slugger(), [], {}
     title = goal = ""
     counts = {"done": 0, "part": 0, "open": 0, "skip": 0}
+    left: dict[str, int] = {}        # section number: checklist items not ticked yet
+    section = ""
     for i, tok in enumerate(tokens):
         if tok.type == "html_block":     # text such as `<name>` is shown as written; comments are not
             shown = re.sub(r"<!--.*?-->", "", tok.content, flags=re.S).strip()
@@ -115,7 +117,9 @@ def render(rel: str, text: str, pages: set[str], files: set[str]) -> dict:
             if tok.tag == "h2":
                 toc.append((slug, name))
                 m = re.match(r"(\d+)\.\s", name)
+                section = m[1] if m else ""
                 if m:
+                    left.setdefault(section, 0)
                     sections.setdefault(m[1], slug)
         if tok.type != "inline":
             continue
@@ -142,6 +146,8 @@ def render(rel: str, text: str, pages: set[str], files: set[str]) -> dict:
         m = BOX_RE.match(first.content) if first else None
         if m and i > 1 and tokens[i - 2].type == "list_item_open":
             counts[STATES[m[1]][0]] += 1
+            if section and STATES[m[1]][0] in ("open", "part"):
+                left[section] += 1
             tokens[i - 2].attrSet("class", "task")
         elif m and not (tokens[i - 1].type in ("td_open", "th_open") and first.content.strip() == m[0]):
             m = None
@@ -152,7 +158,7 @@ def render(rel: str, text: str, pages: set[str], files: set[str]) -> dict:
             kids.insert(0, mark)
     B.mark_alerts_and_tasks(tokens)
     return {"title": title or meta.get("title") or Path(rel).stem, "goal": goal, "toc": toc, "sections": sections,
-            "counts": counts, "status": meta.get("status", ""), "html": md.renderer.render(tokens, md.options, env)}
+            "left": left, "counts": counts, "status": meta.get("status", ""), "html": md.renderer.render(tokens, md.options, env)}
 
 
 def _version() -> str:
@@ -224,6 +230,43 @@ def bar(done: int, part: int, total: int) -> str:
     return (f'<span class="bar" role="img" aria-label="{done} of {total} sections done">'
             f'<i class="done" style="width:{100 * done / total:.1f}%"></i>'
             f'<i class="part" style="width:{100 * part / total:.1f}%"></i></span>')
+
+
+# A blog post links a feature to its todo section as ../../todo/<area>/<file>.html#<number>-<name>.
+POST_LINK_RE = re.compile(r"\]\(\.\./\.\./todo/([^)#\s]+)\.html#((\d+)-[^)\s]+)\)")
+RECENT_POSTS = 3
+
+
+def recent(todos: dict[str, dict], rows_of, errors: list[str]) -> str:
+    """What the newest blog posts announced, by the state of its todo section: finished,
+    built with every item ticked but not reviewed yet, or still in progress."""
+    import blog
+    finished, going, seen, used = [], [], set(), 0
+    for post in blog.load_posts([]):     # blog.build reports what is wrong with the posts themselves
+        links = POST_LINK_RE.findall(post.intro)
+        for page, anchor, n in links:
+            rel = f"{page}.md"
+            row = next((r for r in rows_of(rel) if r["n"] == int(n)), None)
+            if row is None or todos[rel]["sections"].get(n) != anchor:
+                errors.append(f"{post.intro_src}: no todo section {page}.html#{anchor}")
+                continue
+            if used >= RECENT_POSTS or (rel, n) in seen:
+                continue
+            seen.add((rel, n))
+            ticked = todos[rel]["left"].get(n) == 0
+            label = "Done" if row["state"] == "done" else "Built, waiting for review" if ticked else "In progress"
+            (going if label == "In progress" else finished).append(
+                f'<li><span class="box {row["state"]}" aria-hidden="true"></span><a href="{url(rel)}#{anchor}">{inline(row["title"])}</a> '
+                f'<span class="tag">{label}</span> <small>from <a href="../{post.url}">{blog.long_date(post.date)}</a></small></li>')
+        used += bool(links)
+    out = ""
+    if finished:
+        out += ('<h2>Recently finished</h2>\n<p>Every item in these is ticked. Those waiting for review join the done total once the '
+                f'project has reviewed them.</p>\n<ul class="sections">{"".join(finished)}</ul>\n')
+    if going:
+        out += ('<h2>New, with work left</h2>\n<p>These work in the newest builds and still have open items.</p>\n'
+                f'<ul class="sections">{"".join(going)}</ul>\n')
+    return f'<section class="recent">\n{out}</section>\n' if out else ""
 
 
 def build(facts: dict, errors: list[str]) -> dict[str, tuple[bytes, str]]:
@@ -330,7 +373,8 @@ def build(facts: dict, errors: list[str]) -> dict[str, tuple[bytes, str]]:
             f'<li><strong>{part:,}</strong><span>in progress</span></li>'
             f'<li><strong>{left:,}</strong><span>to do</span></li>'
             f'<li><strong>{items_done:,}</strong><span>of {items_all:,} checklist items ticked, in {len(files)} files</span></li></ul>\n'
-            '<form class="filter" role="search" hidden><label for="q">Search titles and sections</label>'
+            + recent(todos, rows_of, errors)
+            + '<form class="filter" role="search" hidden><label for="q">Search titles and sections</label>'
             '<input id="q" type="search" autocomplete="off" placeholder="For example: clipboard, USB, taskbar">'
             '<fieldset><legend class="visually-hidden">Show</legend>'
             + "".join(f'<label><input type="radio" name="s" value="{v}"{" checked" if not v else ""}> {n}</label>'

@@ -39,7 +39,7 @@ title: "TODO-04 -- Animation Engine"
 | ⭐  | Order | Deliverable                                                                                           | Depends On                                                                | Status |
 | --- | :---: | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | :----: |
 | 💎  |   1   | §1 Core tween engine -- `gfx_tween_t`, `tween_start/update/value`, 16.16 fixed-point                 | Nothing; standalone                                                       |  [ ]   |
-| 💎  |   2   | §2 Easing functions -- LINEAR, IN/OUT/IN_OUT QUAD+CUBIC, BOUNCE, BACK                                | §1 (easing_fn pointer type defined in `gfx_animate.h`)                    |  [ ]   |
+| 💎  |   2   | §2 Easing functions -- LINEAR, IN/OUT/IN_OUT QUAD+CUBIC, BOUNCE, BACK                                | §1 (easing_fn pointer type defined in `gfx_animate.h`)                    |  [x]   |
 | 💎  |   3   | §3 Global animation manager -- 64-slot table, `add/cancel/tick`, compositor wiring, delta cap        | §1 + §2 (manages `gfx_tween_t*`, dispatches easing fns)                   |  [ ]   |
 | 💎  |   4   | §4 Registry controls -- `EnableAnimations` + `AnimationSpeed` DWORDs, reduce-motion path            | §3 (`anim_mgr_add` must check flag; `AnimationSpeed` scales duration)      |  [ ]   |
 | 💎  |   5   | §5 Window transition animations -- `wm_anim_state_t`, open/close/minimize/restore/maximize/snap/menu | §3 manager + §4 registry (speed multiplier needed before wiring transitions) |  [ ]   |
@@ -98,7 +98,7 @@ title: "TODO-04 -- Animation Engine"
   - `gfx_ease_decelerate`, `gfx_ease_accelerate`, `gfx_ease_standard` as fixed-point cubic-bezier evaluators of the `motion.ease_*` control points in `docs/design/tokens.json` (decelerate `0,0,0,1`, accelerate `1,0,1,1`, standard `0.8,0,0.2,1`)
   - Extend `scripts/site/gen_theme_header.py` to emit the control points as 16.16 constants (`THEME_EASE_<NAME>_X1/Y1/X2/Y2`) so the curves come from the tokens, not literals
   - Shell surfaces use ONLY these three curves and the `THEME_MOTION_*_MS` durations; the quad/cubic/bounce/back set stays for app content
-- [ ] Commit: `"gfx/anim: easing functions -- quad/cubic/bounce/back plus the design's decelerate/accelerate/standard curves"`
+- [x] Commit: `"gfx/anim: easing functions -- quad/cubic/bounce/back plus the design's decelerate/accelerate/standard curves"`
 
 ## 3. Global Animation Manager
 

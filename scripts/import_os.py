@@ -22,11 +22,15 @@ imported by path, so the website can never apply a different rule than the OS
 tree does. Everything under ``docs/`` and ``os/`` is replaced on every import:
 edit those files in the OS repository, never here.
 
-Usage:  python scripts/import_os.py --os ../impossible-os-main
+With ``--worktree`` the changelog, todo files, docs and line count come from the
+OS folder as it is on disk, for work that is finished there but not committed yet.
+
+Usage:  python scripts/import_os.py --os ../impossible-os-main [--worktree]
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import importlib.util
 import json
 import re
@@ -72,11 +76,32 @@ def copy_todo(src: Path, dest: Path) -> int:
     return n
 
 
+def overlay_worktree(os_root: Path, snap: Path) -> int:
+    """Put the OS folder's uncommitted text over the committed snapshot."""
+    paths = ("CHANGELOG.md", "COUNT.md", "docs", "todo")
+    names = git(os_root, "diff", "--name-only", "--no-renames", "-z", "HEAD", "--", *paths)
+    names += git(os_root, "ls-files", "-z", "--others", "--exclude-standard", "--", *paths)
+    changed = sorted({n for n in names.split("\0") if n})
+    for name in changed:
+        src, dest = os_root / name, snap / name
+        if not src.is_file():
+            dest.unlink(missing_ok=True)
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        data = src.read_bytes()
+        dest.write_bytes(data if b"\0" in data else data.replace(b"\r\n", b"\n"))
+    return len(changed)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--os", type=Path, required=True, help="path to a full-history CHOSENV OS checkout")
     ap.add_argument("--ref", default="HEAD", help="OS commit to import (default HEAD)")
+    ap.add_argument("--worktree", action="store_true",
+                    help="take the changelog, todo, docs and line count from the folder on disk, uncommitted changes included")
     args = ap.parse_args()
+    if args.worktree and args.ref != "HEAD":
+        ap.error("--worktree goes with the checked-out HEAD, not with --ref")
     os_root = args.os.resolve()
     if git(os_root, "rev-parse", "--is-shallow-repository").strip() == "true":
         raise SystemExit("the OS checkout is shallow: page dates need its full history (fetch-depth: 0)")
@@ -86,6 +111,9 @@ def main() -> int:
     ob = load_os_builder(os_root)
     snap = ob.snapshot(commit)          # every input exactly as committed, never the OS working tree
     try:
+        if args.worktree:
+            print(f"{overlay_worktree(os_root, snap)} uncommitted files taken from {os_root.name}")
+            date = datetime.date.today().isoformat()
         files, _ = ob.fileset()
         todos = ob.todo_files()
         manifest = {

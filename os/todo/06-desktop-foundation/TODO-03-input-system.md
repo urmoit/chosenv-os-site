@@ -30,7 +30,7 @@ title: "TODO-03 -- Input System"
 
 | ⭐  | Order | Deliverable                           | Depends On | Status |
 | --- | :---: | ------------------------------------- | ---------- | :----: |
-| 💎  |   1   | Modifier key tracking                 | --         |  [ ]   |
+| 💎  |   1   | Modifier key tracking                 | --         |  [x]   |
 | 💎  |   2   | Key event struct + dispatch pipeline  | §1         |  [ ]   |
 | 💎  |   3   | Focus model and Tab navigation        | §2         |  [ ]   |
 | 💎  |   4   | Global hotkey dispatch table          | §2         |  [ ]   |
@@ -51,7 +51,7 @@ Track press/release state of Shift, Ctrl, Alt, Win keys.
 - [x] Handle key repeat: modifier keys don't repeat
   - Repeated makes are idempotent; a lock key toggles only on its make edge, so holding Caps Lock no longer flickers it. Tests: `src/kernel/test/test_input_modifiers.c` (TEST_CAT_DESKTOP).
   - Not done here: keyboard LED sync (i8042 0xED command) is not driven from the lock state.
-- [ ] Commit
+- [x] Commit
 
 **Test checkpoint:** Hold Shift, type 'a' -- terminal shows 'A'. Release Shift -- lowercase again.
 

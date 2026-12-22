@@ -253,7 +253,7 @@ def build(facts: dict, dates: dict[str, str], errors: list[str]) -> dict[str, tu
         f"    <id>{html.escape(site)}/{p.url}</id>\n"
         f"    <updated>{p.date}T00:00:00Z</updated>\n"
         f"    <summary>{html.escape(p.summary)}</summary>\n"
-        f'    <content type="html">{html.escape(p.html)}</content>\n'  # type: ignore[attr-defined]
+        f'    <content type="html" xml:base="{html.escape(site)}/{p.url}">{html.escape(p.html)}</content>\n'  # type: ignore[attr-defined]
         "  </entry>\n" for p in posts)
     feed = ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
             f"  <title>{html.escape(facts['name'])} blog</title>\n"

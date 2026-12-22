@@ -19,11 +19,15 @@ The clock now shows the time over the date. Click it, or press **Win+N**, and a 
 
 ![The notifications and calendar flyout, opened with Win+N](../images/2026-12-19/calendar.jpg)
 
+On the todo page: [Taskbar Clock](../../todo/08-graphics-ui/TODO-12-clock-time.html#3-taskbar-clock).
+
 ## Toast notifications
 
 Programs and the system can now post toasts. Up to three stack above the taskbar; each slides in, stays while the pointer rests on it, and slides out again, with close and action buttons. User programs post them through a new system call, `SYS_NOTIFY_SEND`, and the system greets you with one at boot, or tells you when a component failed to start.
 
 ![Two stacked toasts](../images/2026-12-19/toasts.png)
+
+On the todo page: [Toast Notifications](../../todo/08-graphics-ui/TODO-11-startmenu-tray-notifications.html#5-toast-notifications).
 
 ## Quick Settings
 
@@ -31,17 +35,23 @@ A new tray button next to the clock, or **Win+A**, opens Quick Settings: tiles f
 
 ![Quick Settings, opened with Win+A](../images/2026-12-19/quick-settings.jpg)
 
+On the todo page: [Quick Settings Panel](../../todo/08-graphics-ui/TODO-09-desktop-shell-features.html#8-quick-settings-panel).
+
 ## Alt+Tab
 
 Hold **Alt** and press **Tab** for a frosted switcher with live thumbnails of every window. Tab and Shift+Tab move through them, Escape cancels, and letting go of Alt switches. It works from PS/2 and USB keyboards alike.
 
 ![The Alt+Tab switcher with live window thumbnails](../images/2026-12-19/alt-tab.jpg)
 
+On the todo page: [Alt+Tab Task Switcher](../../todo/08-graphics-ui/TODO-08-window-manager.html#6-alttab-task-switcher).
+
 ## Checkboxes
 
 The widget library has a checkbox with unchecked, checked, mixed and disabled states, a fill that fades between them and a keyboard focus ring. The Control Gallery shows all four. Fixing it up also fixed three older bugs: freed control slots are reused, buttons fire when you release the mouse rather than when you press it, and clearing a control's text no longer crashes.
 
 ![The Checkboxes card in the Control Gallery](../images/2026-12-19/checkboxes.png)
+
+On the todo page: [Checkbox](../../todo/08-graphics-ui/TODO-05-widget-library-core.html#1-checkbox).
 
 ## Under the hood
 
@@ -51,5 +61,7 @@ The widget library has a checkbox with unchecked, checked, mixed and disabled st
 - **The panic screen** now carries a QR code that links to help for the stop code. The encoder allocates nothing, which matters on a screen drawn after something has already gone wrong, and it was checked against an independent encoder and decoder on the host.
 
 ![The panic screen with its QR code](../images/2026-12-19/panic-qr.jpg)
+
+On the todo page: [Kernel Clipboard Buffer](../../todo/09-desktop-shell/TODO-01-clipboard.html#1-kernel-clipboard-buffer), [Modifier Key Tracking](../../todo/06-desktop-foundation/TODO-03-input-system.html#1-modifier-key-tracking), [Easing Functions](../../todo/08-graphics-ui/TODO-04-animation-engine.html#2-easing-functions), [Panic QR Code](../../todo/01-boot-platform/TODO-14-boot-diagnostics.html#6-panic-qr-code-deferred----multi-version-qr-encoder-needs-segno-module-diff--phone-scan-validation-unavailable-in-the-autonomous-env-bootloader-v3-encoder-is-the-reuse-seed), [Embedded 5x7 Bitmap Micro-Font](../../todo/01-boot-platform/TODO-15-visual-post-display.html#3-embedded-5x7-bitmap-micro-font).
 
 Some of these features have pieces still open on the roadmap, such as the system toasts for network, USB and disk events, and the Do not disturb controls in the notification flyout. The full list of what changed follows.

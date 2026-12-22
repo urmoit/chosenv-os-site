@@ -44,7 +44,8 @@ The documentation describes the OS code and is kept next to it, so `docs/` and
 checkout:
 
 ```sh
-python scripts/import_os.py --os ../Chosenv-os
+python scripts/import_os.py --os ../Chosenv-os             # as last committed there
+python scripts/import_os.py --os ../Chosenv-os --worktree  # as on disk, uncommitted changes included
 ```
 
 The `Import from CHOSENV OS` workflow does the same on demand, but only once it can

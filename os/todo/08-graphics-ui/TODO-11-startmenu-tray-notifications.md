@@ -51,7 +51,7 @@ title: "TODO-11 -- Start Menu, System Tray & Notifications"
 | 💎  |   2   | §2 Start Menu interaction -- toggle, launch, All apps view, power + user menus                | §1 data (must exist before wiring clicks); TODO-04 `anim_mgr`          |  [ ]   |
 | 💎  |   3   | §3 Search -- home page, word-start results by kind, preview header, local answers, no results | §2 (search bar is part of the open menu interaction)                   |  [ ]   |
 | 💎  |   4   | §4 System tray -- overflow chevron, system cluster → quick settings, glyphs                   | §3 (Start Menu stable); TODO-10 §1 taskbar draw loop stable            |  [ ]   |
-| ⭐  |   5   | §5 Toast notifications -- `notify_send()` queue, slide-in/out, stacking, `SYS_NOTIFY_SEND=54` | §4 (tray bell icon; DND mode from TODO-09 §7)                          |  [ ]   |
+| ⭐  |   5   | §5 Toast notifications -- `notify_send()` queue, slide-in/out, stacking, `SYS_NOTIFY_SEND=54` | §4 (tray bell icon; DND mode from TODO-09 §7)                          |  [/]   |
 | 💎  |   6   | §6 Notification center -- shared flyout, history, dismiss/clear, 100-entry log                | §5 (history comes from toast queue); §4 (bell icon is the entry point) |  [ ]   |
 | 💎  |   7   | §7 Notification settings -- per-app Registry toggle + sound, Settings page                    | §6 (notification center lists registered apps; settings wires to that) |  [ ]   |
 | 💎  |   8   | §8 Search filters, per-kind result actions, options menu, opt-in online results               | §3 (the search panel and its results)                                  |  [ ]   |

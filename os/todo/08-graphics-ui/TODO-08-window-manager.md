@@ -44,11 +44,11 @@ title: "TODO-08 -- Window Manager Enhancements"
 | --- | :---: | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | :----: |
 | 💎  |   2   | §2 Window decorations -- glass title bar, Fluent chrome buttons, resize handles                           | `gfx_acrylic`, `FONT_UI_BOLD`, `theme_get()` (TODO-03) must be live       |  [ ]   |
 | 💎  |   1   | §1 Min/max/restore -- WM_FLAG_MINIMIZED/MAXIMIZED, saved_rect, `wm_minimize/maximize/restore`           | §2 (chrome buttons trigger these; animation from TODO-04)                  |  [ ]   |
-| 💎  |   3   | §3 Snap layouts -- hover-popup (4 zones), Win+←/→/↑/↓ keyboard snap, edge-drag preview                | §1, §2 (maximize button hover is the trigger; snap uses wm_maximize geometry)  |  [ ]   |
+| 💎  |   3   | §3 Snap layouts -- hover-popup (4 zones), Win+←/→/↑/↓ keyboard snap, edge-drag preview                | §1, §2 (maximize button hover is the trigger; snap uses wm_maximize geometry)  |  [/]   |
 | 💎  |   8   | §8 Compositor performance -- dirty-rect union, frame-skip when idle, frame-time warning                | §1 (min/max/restore are the biggest dirty-rect drivers; optimize after they work) |  [ ]   |
 | 💎  |   4   | §4 Desktop icons -- load from VFS, draw+select+launch, drag reposition, registry persistence           | §2 decorations done (desktop renders behind windows)                       |  [ ]   |
 | 💎  |   5   | §5 Keyboard shortcuts -- global hotkey table, Win+D/M/Shift+M/L, Alt+F4, Win+number                   | §1 (wm_minimize/restore needed for Win+M/D); §4 desktop icons for Win+D   |  [ ]   |
-| 💎  |   6   | §6 Alt+Tab switcher -- thumbnail capture, overlay panel, 150 ms fade, focus on release                 | §5 (hotkey table registers Alt+Tab); §1 (min state affects thumbnail list) |  [ ]   |
+| 💎  |   6   | §6 Alt+Tab switcher -- thumbnail capture, overlay panel, 150 ms fade, focus on release                 | §5 (hotkey table registers Alt+Tab); §1 (min state affects thumbnail list) |  [/]   |
 | 💎  |   7   | §7 Drag and drop -- desktop icon drag, file drag from FM to desktop, window move/resize extend         | §4 desktop icons (icon drag extends their existing mouse handling)          |  [ ]   |
 
 ---
@@ -123,14 +123,19 @@ Per `docs/design/shell.md#snap-layouts`: hovering the maximize button for `THEME
 > [!NOTE]
 > Snap layout flyout: when the pointer stays over the maximize button for `THEME_MOTION_SNAP_HOVER_DELAY_MS` (500), or on Win+Z: create a borderless menu-acrylic overlay (radius 8, `THEME_ELEV_FLYOUT_*`) at z_order=9999 below the button, laid out as a 3 x 2 grid of 72 px layout tiles with 8 px gaps and 12 px padding. Zones use the work area (screen minus the 48 px taskbar): halves, 2/3 + 1/3, thirds, quarters, 1/2 + two quarters, 1/4 + 1/2 + 1/4 (`snap_layout_t` table of zone rects in work-area fractions). `wm_snap(handle, zone_rect)`: save current rect; `wm_move/resize`; set `WM_FLAG_SNAPPED`; `wm_anim_snap(handle, zone_rect)`. Keyboard: register Win+←/→/↑/↓ and Win+Z in the hotkey table (§5).
 
-- [ ] `void wm_snap(int handle, int32_t zx, int32_t zy, uint32_t zw, uint32_t zh)` in `wm_snap.c`: save rect; move+resize; set `WM_FLAG_SNAPPED`; animate
-- [ ] Snap layout flyout: 500 ms hover on maximize (or Win+Z); six 72 px layout tiles in a 3 x 2 grid; hovered zone `accent`; click zone → `wm_snap(handle, zone_rect)`; mouse-leave or Escape → close
-- [ ] Edge-drag preview: in `wm_handle_mouse()` drag path: if `mx < 8` → highlight left-half zone
+- [x] `int wm_snap(int handle, int32_t zx, int32_t zy, uint32_t zw, uint32_t zh)` in `wm_snap.c`: save rect; move+resize; set `WM_FLAG_SNAPPED`; animate
+  - Returns -1 and changes nothing for a dialog, a window without `WM_FLAG_RESIZABLE`, a zone narrower than the caption buttons, or no memory
+  - The pre-snap client buffer is kept until restore, so windows that paint once lose nothing in a smaller zone and restore needs no allocation
+  - Animation: the window takes its new size at once and its position eases over `THEME_MOTION_NORMAL_MS`; a scaling `wm_anim_snap()` belongs to the animation framework
+- [x] Snap layout flyout: 500 ms hover on maximize (or Win+Z); six 72 px layout tiles in a 3 x 2 grid; hovered zone `accent`; click zone → `wm_snap(handle, zone_rect)`; mouse-leave or Escape → close
+- [x] Edge-drag preview: in `wm_handle_mouse()` drag path: if `mx < 8` → highlight left-half zone
   - `mx > fb_w - 8` → right-half
   - `my < 8` → maximize zone
   - draw the zone preview: `accent` at low alpha with a 1 px accent outline and `THEME_RADIUS_WINDOW` corners
-- [ ] `wm_restore()` from snapped state: return to `saved_x/y/w/h` (same as from maximized)
-- [ ] Keyboard snap: Win+← → left half; Win+→ → right half; Win+↑ → `wm_maximize`; Win+↓ → `wm_restore` (registered in §5 hotkey table)
+- [x] `wm_restore()` from snapped state: return to `saved_x/y/w/h` (same as from maximized)
+- [x] Keyboard snap: Win+← → left half; Win+→ → right half; Win+↑ → `wm_maximize`; Win+↓ → `wm_restore`, on PS/2 and USB keyboards
+  - Dispatched by `wm_snap_key()` from `keyboard.c`; the move into the hotkey table is the Win+arrow item of §5, which also needs that table
+  - Win+↓ on a window that is neither snapped nor maximized does nothing until `wm_minimize()` (§1) exists
 - [ ] Commit: `"wm: snap layouts -- six-layout flyout, Win+Z and Win+arrow keyboard snap, edge-drag preview"`
 
 ## 4. Desktop Icons

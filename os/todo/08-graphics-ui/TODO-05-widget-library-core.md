@@ -40,7 +40,7 @@ title: "TODO-05 -- Extended Widget Library: Core Controls"
 
 | ⭐  | Order | Deliverable                                                                                  | Depends On                                                                | Status |
 | --- | :---: | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | :----: |
-| 💎  |   1   | §1 Checkbox -- `CTRL_CHECKBOX`, 20 px box radius 4, accent checked state, focus rings        | Existing `gfx_fill_rounded_rect`; `theme_get()` (TODO-03)                 |  [ ]   |
+| 💎  |   1   | §1 Checkbox -- `CTRL_CHECKBOX`, 20 px box radius 4, accent checked state, focus rings        | Existing `gfx_fill_rounded_rect`; `theme_get()` (TODO-03)                 |  [x]   |
 | 💎  |   2   | §2 Radio button -- `CTRL_RADIO`, 20 px circle + 12 px dot, group mutual exclusion            | §1 (same struct extension pattern; group_id field added alongside)        |  [ ]   |
 | 💎  |   3   | §3 Slider -- `CTRL_SLIDER`, track + thumb drag, horiz/vert, real-time callback               | §1 (same `on_change` callback type established in §1)                     |  [ ]   |
 | 💎  |   4   | §4 Progress bar -- `CTRL_PROGRESSBAR`, determinate + indeterminate tween mode                | §3 slider (determinate fill is same pattern); TODO-04 `anim_mgr_add()`    |  [ ]   |
@@ -77,7 +77,7 @@ title: "TODO-05 -- Extended Widget Library: Core Controls"
   - Press versus release: `controls.c:851-859` sets and clears `CTRL_STATE_PRESSED` in one call, so the pressed style never draws
   - `ctrl_set_text()`: `controls.c:1089` passes the pointer to `ctrl_strcpy()` unchecked, unlike the create paths
   - Found while writing the docs pages (`00-infrastructure/TODO-10-documentation-site.md` §16); verified at source, not reproduced at runtime
-- [ ] Commit: `"controls: CTRL_CHECKBOX -- box+checkmark, checked/hover/focus/disabled states"`
+- [x] Commit: `"controls: CTRL_CHECKBOX -- box+checkmark, checked/hover/focus/disabled states"`
 
 ## 2. Radio Button
 

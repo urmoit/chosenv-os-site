@@ -41,7 +41,7 @@ title: "TODO-01 -- Clipboard System"
 
 | ⭐  | Order | Deliverable                                                                                  | Depends On                                                                                                                 | Status |
 | --- | :---: | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | :----: |
-| 💎  |   1   | §1 Kernel clipboard buffer -- `clip_format_t`, `clipboard_t`, `set/get/has/clear`, syscalls  | `kmalloc`, `pmm_alloc_contiguous` (both exist)                                                                             |  [ ]   |
+| 💎  |   1   | §1 Kernel clipboard buffer -- `clip_format_t`, `clipboard_t`, `set/get/has/clear`, syscalls  | `kmalloc`, `pmm_alloc_contiguous` (both exist)                                                                             |  [x]   |
 | ⭐  |   2   | §2 Keyboard shortcut wiring -- Ctrl+C/X/V to focused control, SIGINT passthrough             | §1 + §5 multi-format (paste can deliver text format); `CTRL_TEXTBOX` selection; keyboard driver Ctrl+C path (`keyboard.c`) |  [ ]   |
 | 💎  |   3   | §3 Win32 clipboard stubs -- `OpenClipboard/SetClipboardData/GetClipboardData/EmptyClipboard` | §1 API must exist; USER32 stub table (08-graphics-ui/TODO-14)                                                              |  [ ]   |
 | ⭐  |   4   | §4 Clipboard history -- 25-entry ring, Win+V popup, entry restore + paste                    | §2 keyboard wiring (Win+V hotkey in same dispatch table); §1 `clipboard_set()` hook                                        |  [ ]   |
@@ -72,7 +72,7 @@ title: "TODO-01 -- Clipboard System"
   - Back ends `clipboard_sys_set/get` in `src/desktop/clipboard.c`: `ProbeForRead`/`ProbeForWrite` then `copy_from_user`/`copy_to_user` with no lock held; `abi/generated/abi_contract.h` regenerated (new `CHOSENV_OS_ABI_HASH`). Not in the pledge CORE set, so a pledged process is refused (fail-closed).
 - [x] `spinlock_t g_clipboard_lock` -- protect `g_clipboard` in `clipboard_set/get/clear`
   - The lock is a member of `clipboard_t` (`spin_lock_irqsave`); nothing is allocated, freed or bulk-copied while it is held. Every set/clear bumps `seq` (`clipboard_sequence()`, Win32 `GetClipboardSequenceNumber` parity). Unit tests: `src/kernel/test/test_clipboard.c` (7 suites, `TEST_CAT_DESKTOP`).
-- [ ] Commit: `"clipboard: kernel buffer -- clip_format_t, set/get/has/clear, PMM/kmalloc alloc, SYS_CLIPBOARD_SET/GET=56/57"`
+- [x] Commit: `"clipboard: kernel buffer -- clip_format_t, set/get/has/clear, PMM/kmalloc alloc, SYS_CLIPBOARD_SET/GET=56/57"`
 
 ## 2. Keyboard Shortcut Wiring
 

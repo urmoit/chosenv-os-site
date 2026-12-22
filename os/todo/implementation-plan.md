@@ -2,7 +2,7 @@
 
 The order to build every roadmap section in, from today to the release. Every numbered section of every TODO file appears in exactly one row.
 
-> **Progress:** **995 of 2754 sections complete (36%).** 133 more are shipped or in progress and still owed work or review. Derived by `python3 scripts/todo-plan.py --sync`, never edited by hand.
+> **Progress:** **995 of 2754 sections complete (36%).** 145 more are shipped or in progress and still owed work or review. Derived by `python3 scripts/todo-plan.py --sync`, never edited by hand.
 
 **How to use this.** Ask for the next rows instead of reading this file, which is long: `python3 scripts/todo-plan.py --next 5` prints the first rows that can be built now (open, every dependency done, not parked), in plan order. A row is a complete instruction. Copy it and paste it:
 
@@ -637,7 +637,7 @@ Nothing runs until the machine boots, and a boot defect hides every defect behin
 | [x]  | `D01 T14 §3`  | POST-Style Hex Code Display                                                                       | none       |     6 |
 | [x]  | `D01 T14 §4`  | Alive Blink / Visual Heartbeat Indicator                                                          | none       |     1 |
 | [x]  | `D01 T14 §5`  | Panic Forensic Evidence                                                                           | none       |     9 |
-| [ ]  | `D01 T14 §6`  | Panic QR Code                                                                                     | none       |     7 |
+| [/]  | `D01 T14 §6`  | Panic QR Code                                                                                     | none       |     7 |
 | [ ]  | `D01 T14 §8`  | Runtime Vital Signs Strip                                                                         | none       |     7 |
 | [x]  | `D01 T14 §9`  | Boot Timeline Visualization and Import Parity                                                     | none       |     3 |
 | [x]  | `D01 T14 §10` | Bootloader Build Identity Dump in BlackBox                                                        | none       |     5 |
@@ -1943,7 +1943,7 @@ The window manager, the compositor, the input system and the control library are
 | [/]  | `D06 T02 §3` | Per-Window Damage and Compositor Loop     | none  |     3 |
 | [/]  | `D06 T02 §4` | Frame Timing and VSync                    | none  |     2 |
 | [ ]  | `D06 T02 §5` | Terminal Render Clipping (Boot Bleed Fix) | none  |     4 |
-| [ ]  | `D06 T03 §1` | Modifier Key Tracking                     | none  |     5 |
+| [/]  | `D06 T03 §1` | Modifier Key Tracking                     | none  |     5 |
 | [ ]  | `D06 T03 §2` | Key Event Struct + Dispatch Pipeline      | none  |     5 |
 | [ ]  | `D06 T03 §3` | Focus Model and Tab Navigation            | none  |     6 |
 | [ ]  | `D06 T03 §4` | Global Hotkey Dispatch Table              | none  |     6 |
@@ -2098,13 +2098,13 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T03 §8`  | Hot-Reload                                                              | none     |     6 |
 | [ ]  | `D08 T03 §9`  | Fluent Token Corpus and Win11 Personalization Contract                  | none     |    10 |
 | [ ]  | `D08 T04 §1`  | Core Tween Engine                                                       | none     |     7 |
-| [ ]  | `D08 T04 §2`  | Easing Functions                                                        | none     |     9 |
+| [/]  | `D08 T04 §2`  | Easing Functions                                                        | none     |     9 |
 | [ ]  | `D08 T04 §3`  | Global Animation Manager                                                | none     |    12 |
 | [ ]  | `D08 T04 §4`  | Registry Controls                                                       | none     |     9 |
 | [ ]  | `D08 T04 §5`  | Window Transition Animations                                            | none     |    13 |
 | [ ]  | `D08 T04 §6`  | Spring Physics                                                          | none     |     8 |
 | [ ]  | `D08 T04 §7`  | Compositor Integration                                                  | none     |     7 |
-| [ ]  | `D08 T05 §1`  | Checkbox                                                                | none     |     9 |
+| [/]  | `D08 T05 §1`  | Checkbox                                                                | none     |     9 |
 | [ ]  | `D08 T05 §2`  | Radio Button                                                            | none     |     8 |
 | [ ]  | `D08 T05 §3`  | Slider / TrackBar                                                       | none     |     7 |
 | [ ]  | `D08 T05 §4`  | Progress Bar                                                            | none     |     7 |
@@ -2136,23 +2136,23 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T17 §29` | Host Captures: GPU Preferences and the Radio Flyouts                    | operator |     6 |
 | [ ]  | `D08 T08 §2`  | Window Decorations                                                      | none     |    11 |
 | [ ]  | `D08 T08 §1`  | Minimize / Maximize / Restore                                           | none     |    11 |
-| [ ]  | `D08 T08 §3`  | Snap Layouts                                                            | none     |     6 |
+| [/]  | `D08 T08 §3`  | Snap Layouts                                                            | none     |     6 |
 | [ ]  | `D08 T08 §4`  | Desktop Icons                                                           | none     |     8 |
 | [ ]  | `D08 T08 §5`  | Keyboard Shortcuts & Task Switching                                     | none     |     9 |
-| [ ]  | `D08 T08 §6`  | Alt+Tab Task Switcher                                                   | none     |     9 |
+| [/]  | `D08 T08 §6`  | Alt+Tab Task Switcher                                                   | none     |     9 |
 | [ ]  | `D08 T08 §7`  | Drag and Drop                                                           | none     |     8 |
 | [ ]  | `D08 T08 §8`  | Compositor Performance                                                  | none     |     9 |
 | [ ]  | `D01 T14 §7`  | System-Wide Multi-Instance Spinner                                      | none     |     9 |
 | [ ]  | `D08 T09 §3`  | Wallpaper Engine                                                        | none     |     9 |
 | [ ]  | `D08 T09 §4`  | DPI Scaling                                                             | none     |     9 |
-| [ ]  | `D08 T09 §1`  | Context Menu Engine                                                     | none     |    11 |
+| [/]  | `D08 T09 §1`  | Context Menu Engine                                                     | none     |    11 |
 | [ ]  | `D06 T06 §7`  | Icon Right-Click Context Menu                                           | none     |     9 |
-| [ ]  | `D08 T09 §2`  | Desktop Right-Click Menu                                                | none     |    10 |
+| [/]  | `D08 T09 §2`  | Desktop Right-Click Menu                                                | none     |    10 |
 | [x]  | `D06 T05 §2`  | Desktop Right-Click Context Menu                                        | none     |     1 |
 | [ ]  | `D08 T09 §5`  | Screenshot                                                              | none     |     8 |
 | [ ]  | `D08 T09 §6`  | Night Light                                                             | none     |     7 |
 | [ ]  | `D08 T09 §7`  | Focus / Do Not Disturb                                                  | none     |     9 |
-| [ ]  | `D08 T09 §8`  | Quick Settings Panel                                                    | none     |    11 |
+| [/]  | `D08 T09 §8`  | Quick Settings Panel                                                    | none     |    11 |
 | [ ]  | `D08 T09 §9`  | Virtual Desktops                                                        | none     |    11 |
 | [ ]  | `D08 T09 §10` | Quick Settings Pages, Pager and Edit Mode                               | none     |     6 |
 | [ ]  | `D08 T10 §1`  | Taskbar Window List                                                     | none     |    12 |
@@ -2169,7 +2169,7 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T11 §2`  | Start Menu Interaction                                                  | none     |    10 |
 | [ ]  | `D08 T11 §3`  | Start Menu Search                                                       | none     |     6 |
 | [ ]  | `D08 T11 §4`  | System Tray Icons                                                       | none     |    10 |
-| [ ]  | `D08 T11 §5`  | Toast Notifications                                                     | none     |    11 |
+| [/]  | `D08 T11 §5`  | Toast Notifications                                                     | none     |    11 |
 | [ ]  | `D08 T11 §6`  | Notification Center                                                     | none     |    11 |
 | [ ]  | `D08 T11 §7`  | Notification Settings                                                   | none     |     8 |
 | [ ]  | `D08 T11 §8`  | Search Filters, Result Actions and Options                              | none     |     5 |
@@ -2178,7 +2178,7 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T12 §1`  | Kernel Time API                                                         | none     |    13 |
 | [ ]  | `D08 T12 §2`  | Time Formatting                                                         | none     |     6 |
 | [ ]  | `D08 T12 §5`  | Timezone Database                                                       | none     |     8 |
-| [ ]  | `D08 T12 §3`  | Taskbar Clock                                                           | none     |     9 |
+| [/]  | `D08 T12 §3`  | Taskbar Clock                                                           | none     |     9 |
 | [ ]  | `D08 T12 §4`  | Date/Time Control Panel                                                 | none     |     5 |
 | [ ]  | `D08 T12 §6`  | Monotonic Uptime Extension                                              | none     |     6 |
 | [ ]  | `D08 T13 §3`  | Build Pipeline                                                          | none     |     4 |
@@ -2254,7 +2254,7 @@ The taskbar, Start, the file manager and the settings surfaces are built from th
 
 | Done | Section       | Deliverable                                   | Needs | Items |
 | :--: | ------------- | --------------------------------------------- | ----- | ----: |
-| [ ]  | `D09 T01 §1`  | Kernel Clipboard Buffer                       | none  |    10 |
+| [/]  | `D09 T01 §1`  | Kernel Clipboard Buffer                       | none  |    10 |
 | [ ]  | `D09 T01 §3`  | Win32 Clipboard API Stubs                     | none  |    11 |
 | [ ]  | `D09 T01 §5`  | Multi-Format Clipboard                        | none  |     8 |
 | [ ]  | `D09 T01 §2`  | Keyboard Shortcut Wiring                      | none  |    10 |

@@ -45,12 +45,12 @@ title: "TODO-09 -- Desktop Shell Features"
 | --- | :---: | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | :----: |
 | 💎  |   3   | §3 Wallpaper engine -- `wallpaper_set()`, fit modes, cache, Registry watch + reload                 | `image_load/scale`, `desktop_draw_wallpaper()` (already exist)             |  [ ]   |
 | 💎  |   4   | §4 DPI scaling -- `g_dpi_pct`, `DPI_SCALE()`, auto-detect, `WM_DPI_CHANGED` broadcast              | §3 (wallpaper re-scale needed on DPI change); TODO-03 §8 `wm_post_message_all` |  [ ]   |
-| 💎  |   1   | §1 Context menu engine -- `context_menu_show/hide`, Acrylic popup, submenus, keyboard nav           | §4 DPI (context menu item heights use `DPI_SCALE`)                          |  [ ]   |
-| 💎  |   2   | §2 Desktop right-click menu -- view/sort/refresh/new/paste/settings items using §1 engine           | §1 context menu engine (must exist before wiring desktop menus)             |  [ ]   |
+| 💎  |   1   | §1 Context menu engine -- `context_menu_show/hide`, Acrylic popup, submenus, keyboard nav           | §4 DPI (context menu item heights use `DPI_SCALE`)                          |  [/]   |
+| 💎  |   2   | §2 Desktop right-click menu -- view/sort/refresh/new/paste/settings items using §1 engine           | §1 context menu engine (must exist before wiring desktop menus)             |  [/]   |
 | 💎  |   5   | §5 Screenshot -- PrintScreen hook, full + window capture, `image_save_png`, clipboard, toast stub  | §3 wallpaper done (compositor back buffer is clean wallpaper+windows frame) |  [ ]   |
 | 💎  |   6   | §6 Night light -- compositor LUT (warm RGB shift), Registry schedule, kernel timer                  | §5 (compositor is confirmed stable before adding LUT pass)                  |  [ ]   |
 | 💎  |   7   | §7 Focus / DND -- Registry-backed mode enum, toast suppression filter, quick-settings tile hook     | §6 night light (both are quick-settings tiles; wire together)               |  [ ]   |
-| 💎  |   8   | §8 Quick settings flyout -- anchored 360 px, six toggles, brightness/volume sliders, footer       | §6, §7 night light + focus (tiles must be wired); §1 context menu (for panel) |  [ ]   |
+| 💎  |   8   | §8 Quick settings flyout -- anchored 360 px, six toggles, brightness/volume sliders, footer       | §6, §7 night light + focus (tiles must be wired); §1 context menu (for panel) |  [/]   |
 | ⭐  |   9   | §9 Virtual desktops -- 8 desktops, per-desktop Z-order, Win+Ctrl keys, Task View overlay           | §8 quick settings (task view is another overlay; patterns established)      |  [ ]   |
 | 💎  |  10   | §10 Quick settings pages, pager, tile menu and edit mode                                          | §8 quick settings flyout                                                    |  [ ]   |
 
@@ -69,22 +69,23 @@ title: "TODO-09 -- Desktop Shell Features"
 > [!NOTE]
 > This is `[Opus]` -- the context menu engine is a novel overlay architecture: it must (1) render above all application windows, (2) auto-close on any click outside its bounds, (3) support cascading submenus (a child overlay spawned at the ▶ item's right edge on hover after 300 ms), and (4) capture keyboard input globally while open -- none of which exist in CHOSENV OS. **Popup window**: `wm_create_window(NULL, cx, cy, popup_w, popup_h, WM_FLAG_VISIBLE)` at z_order=25000; no decoration. **Acrylic**: `gfx_acrylic()` with `theme_get()->mat.menu` (tint, tint_opacity, blur, noise; tint only when transparency is off). **Item height**: `DPI_SCALE(THEME_SIZE_CONTEXT_MENU_ITEM_HEIGHT)` (32). **Outside-click close**: in `wm_handle_mouse()`, if any context menu open and click is not in any context menu window: `context_menu_hide()`. **Submenu**: `struct menu_item.submenu_ptr` → pointer to another `context_menu_t`; on hover > 300 ms: `context_menu_show_sub(parent, item_idx)`; child spawns at right edge of parent + item's y. **Checked items**: draw Fluent checkmark icon at left if `item.checked`. Max nesting depth: 3.
 
-- [ ] `struct menu_item { char label[128]; uint32_t icon_id; void (*callback)(void); void *submenu_ptr; uint8_t flags; }` -- `flags`: `MENU_SEPARATOR=1`, `MENU_DISABLED=2`, `MENU_CHECKED=4`, `MENU_SUBMENU=8`
-- [ ] `typedef struct { struct menu_item items[32]; int count; int popup_wh; int hovered_idx; } context_menu_t;` in `context_menu.h`
-- [ ] `void context_menu_show(int32_t x, int32_t y, struct menu_item items[], int count)` → create popup window; acrylic bg; render items
-- [ ] `void context_menu_hide(void)` -- destroy popup + any open submenus
-- [ ] `int context_menu_is_open(void)` → non-zero if any menu popup visible
-- [ ] Draw: per 32 px item: 16 px glyph, 12 px gap, label in the body style (14/20) `text_primary`
+- [x] `struct menu_item { char label[128]; uint32_t icon_id; void (*callback)(void); void *submenu_ptr; uint8_t flags; char hint[16]; }` -- `flags`: `MENU_SEPARATOR=1`, `MENU_DISABLED=2`, `MENU_CHECKED=4`, `MENU_SUBMENU=8`
+- [x] `typedef struct { struct menu_item items[32]; int count; int popup_w, popup_h; int hovered_idx; } context_menu_t;` in `context_menu.h`
+- [x] `void context_menu_show(int32_t x, int32_t y, const struct menu_item items[], int count)` -- a compositor overlay (topmost layer, like Quick Settings), not a WM window; acrylic bg
+- [x] `void context_menu_hide(void)` -- close popup + any open submenus
+- [x] `int context_menu_is_open(void)` → non-zero if any menu popup visible
+- [x] Draw: per 32 px item: 16 px glyph, 12 px gap, label in the body style (14/20) `text_primary`
   - checkmark if checked
   - chevron if submenu, else shortcut hint in `text_secondary`
   - separators 1 px `stroke_divider` running to the menu edges
   - disabled in `text_disabled`
   - hover `subtle_fill_hover` with radius 4
-- [ ] Mouse: hover sets `hovered_idx`; 300 ms hover timer → open submenu; click → `item.callback()`; `context_menu_hide()`; outside click → `context_menu_hide()`
-- [ ] Key: Up/Down move `hovered_idx`; Enter → callback + hide; Escape → hide; Right → open submenu; Left → close submenu (return to parent)
-- [ ] `context_menu_tick()` called from `wm_composite()` before drawing; checks hover timer for submenu open
-- [ ] Menu visuals per `docs/design/shell.md#context-menus`: 256 px wide, 4 px padding, 32 px items (16 px glyph, 12 px gap, label, chevron or shortcut hint), full-width 1 px separators
-  - Menu acrylic `THEME_MAT_*_MENU_*` (blur 20, grain 4%), radius 8, `THEME_ELEV_FLYOUT_*`; hover `subtle_fill_hover` with radius 4
+- [x] Mouse: hover sets `hovered_idx`; 300 ms hover timer → open submenu; click → `item.callback()`; `context_menu_hide()`; outside click → `context_menu_hide()`
+- [x] Key: Up/Down move `hovered_idx`; Enter → callback + hide; Escape → hide; Right → open submenu; Left → close submenu (return to parent)
+- [x] `context_menu_tick()` called from the compositor loop beside `alttab_tick()`; checks hover timer for submenu open and runs posted keys
+  - Not from `wm_composite()`: that runs with the scheduler disabled, and item callbacks touch the file system and create tasks.
+- [x] Menu visuals per `docs/design/shell.md#context-menus`: 256 px wide, 4 px padding, 32 px items (16 px glyph, 12 px gap, label, chevron or shortcut hint), full-width 1 px separators
+  - Menu acrylic `THEME_MAT_DARK_MENU_*` (tint, opacity, blur; `gfx_acrylic()` fixes the grain and the light theme waits for `theme_get()`), radius 8, `THEME_ELEV_FLYOUT_*`; hover `subtle_fill_hover` with radius 4
 - [ ] Commit: `"desktop: context_menu engine -- Acrylic popup, submenus, keyboard nav, outside-click auto-close"`
 
 ## 2. Desktop Right-Click Menu
@@ -102,15 +103,16 @@ Right-click on wallpaper → the desktop menu in the order fixed by `docs/design
 > [!NOTE]
 > Wire into a new `desktop_handle_mouse()` (today only `desktop_handle_click()` exists, and it ignores every button but left): if right-click at position not covered by any window (`wm_window_at(mx, my) == -1`): call `context_menu_show(mx, my, desktop_menu_items, count)`. Submenus use `MENU_SUBMENU` flag and a pointer to child `context_menu_t` arrays defined as static tables. Item callbacks: View submenu → `desktop_icons_set_size(SMALL/MEDIUM/LARGE)` stub (icon size persisted to Registry); Sort By → `desktop_icons_sort(by)`; Refresh → `desktop_icons_init()` re-scan; New → `dialog_input("File name:", ...)` + `vfs_create()`; Paste → clipboard paste stub; Display Settings → `desktop_open_display_settings()` (opens Control Panel applet); Personalize → same with Personalization tab.
 
-- [ ] `static struct menu_item desktop_menu[]` + view/sort/new submenu arrays in `desktop_rightclick.c`
-- [ ] `void desktop_show_context_menu(int32_t x, int32_t y)` -- calls `context_menu_show()` with desktop menu
-- [ ] Right-click handler in `desktop_handle_mouse()`: if no window at cursor → `desktop_show_context_menu()`
-- [ ] View submenu callbacks: set icon size (small=32 in 64x70 cells, medium=48 in 76x86, large=96 in 120x132; `THEME_SIZE_DESKTOP_*`, `docs/design/shell.md#desktop`); persist to `HKCU\Software\CHOSENV\Shell\Desktop\IconSize`
-- [ ] Sort By callbacks: `desktop_icons_sort(SORT_NAME|SORT_SIZE|SORT_TYPE|SORT_DATE)` stub
-- [ ] Refresh: `desktop_icons_init()` re-scans `C:\Users\Default\Desktop\`
-- [ ] New Folder: `dialog_input("New folder name:", "", "New Folder")` → `vfs_mkdir(path)`
-- [ ] New Text Document: `vfs_create("C:\\Users\\Default\\Desktop\\New Text Document.txt", "")` → `desktop_icons_init()`
-- [ ] Desktop menu order per `docs/design/shell.md#context-menus`: View, Sort by, Refresh | New | Display settings, Personalize | Open in Terminal, Show more options (Shift+F10)
+- [x] `static struct menu_item desktop_menu[]` + view/sort/new submenu arrays in `desktop_rightclick.c`
+- [x] `void desktop_show_context_menu(int32_t x, int32_t y)` -- calls `context_menu_show()` with desktop menu
+- [x] Right-click handler in `desktop_handle_mouse()`: if no window, taskbar, flyout or desktop icon at cursor → `desktop_show_context_menu()`
+- [/] View submenu callbacks: set icon size (small=32 in 64x70 cells, medium=48 in 76x86, large=96 in 120x132; `THEME_SIZE_DESKTOP_*`, `docs/design/shell.md#desktop`); persist to `HKCU\Software\CHOSENV\Shell\Desktop\IconSize`
+  - Sizes work and are written to the key; they return to Medium after a reboot because nothing calls `registry_load_hives()` yet (registry hive persistence).
+- [/] Sort By callbacks: `desktop_icons_sort(list, DESKTOP_SORT_NAME|SIZE|TYPE|DATE)`, folders first, saved to `SortBy` in the same key (same reboot limit)
+- [x] Refresh: `desktop_icons_rescan()` re-scans `C:\Users\Default\Desktop\`
+- [/] New Folder: creates `New folder`, `New folder (2)`, ... with `vfs_create(path, VFS_DIRECTORY)`; naming it at creation waits for inline rename in `08-graphics-ui/TODO-08` §4 (`dialog_input()` does not exist)
+- [x] New Text Document: `vfs_create("C:\\Users\\Default\\Desktop\\New Text Document.txt", VFS_FILE)` → `desktop_icons_rescan()`
+- [x] Desktop menu order per `docs/design/shell.md#context-menus`: View, Sort by, Refresh | New | Display settings, Personalize | Open in Terminal, Show more options (Shift+F10)
 - [ ] Commit: `"desktop: right-click menu -- view/sort/new/refresh/settings using context_menu engine"`
 
 ## 3. Wallpaper Engine

@@ -5,6 +5,23 @@
 
 ---
 
+## Development (2026-12-22)
+
+### Desktop
+
+- typed text in the Command Prompt appears at once: terminal output now asks for its own frame; before, letters stayed invisible until a click or the clock repainted the screen (over 3 s, now about 0.1 s)
+- desktop right-click menu: View (icon size), Sort by, Refresh, New (Folder, Text Document), Open in Terminal; submenus, keyboard control, Shift+F10, flips at screen edges; entries with no owner yet are shown disabled
+- snap layouts: six-layout flyout (hover the maximize button or Win+Z), Win+arrow keys, edge-drag preview, restore to the old size; the maximize button now works
+- the Command Prompt can be reopened after closing it; keys typed while it is closed are dropped and a half-typed line is cancelled, where reopening used to run it
+- a reopened window no longer starts with its close button red
+
+### Kernel
+
+- SYSRET on AMD: STAR carries RPL 3, so returning from a fast system call loads SS=0x1B; an AMD CPU used to return with SS=0x18 and the next interrupt halted the system
+- `fb_fill_rect()` past the right screen edge no longer wraps and overwrites kernel memory
+
+---
+
 ## Development (2026-12-19)
 
 ### Desktop
