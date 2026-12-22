@@ -1,11 +1,13 @@
 # Refresh docs/ and os/ from the CHOSENV OS repository, commit the result when
 # anything changed, and redeploy (a push made with GITHUB_TOKEN starts no
 # workflow by itself, so the deploy is started explicitly).
+#
+# Manual only: the OS repository is private, and this workflow's own token cannot
+# read it. Until it is public (or a read-only token is added to the checkout
+# step), run scripts/import_os.py on a machine that has the OS checkout and push.
 name: Import from CHOSENV OS
 
 on:
-  schedule:
-    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:

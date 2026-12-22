@@ -175,6 +175,15 @@ def load_project() -> dict[str, str]:
     raw = json.loads(PROJECT_FILE.read_text(encoding="utf-8"))
     d = _dt.date.fromisoformat(raw["release_date"])
     facts = {k: v for k, v in raw.items() if isinstance(v, str)}
+    # Where this build is served. The deploy passes the address GitHub Pages gives the
+    # site (SITE_URL), so canonical links, the feed and the sitemap follow a change of
+    # domain in the Pages settings with no edit here.
+    if os.environ.get("SITE_URL"):
+        facts["site_url"] = os.environ["SITE_URL"].rstrip("/")
+        facts["docs_url"] = facts["site_url"] + "/docs/"
+    # The path the site sits under: "/" on its own domain, "/<repository>/" on
+    # github.io. Only 404.html needs it, being served at any depth.
+    facts["site_path"] = urlsplit(facts["site_url"]).path.rstrip("/") + "/"
     facts["release_date_long"] = f"{d.strftime('%B')} {d.day}, {d.year}"
     facts["release_date_ts"] = f"{raw['release_date']}T00:00:00Z"
     facts["release_year"] = str(d.year)

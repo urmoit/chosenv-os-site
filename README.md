@@ -1,6 +1,6 @@
 # CHOSENV OS website
 
-The source of [chosenvos.co](https://chosenvos.co/), the website of
+The source of <https://urmoit.github.io/chosenv-os-site/>, the website of
 [CHOSENV OS](https://github.com/urmoit/Chosenv-os): the landing page, the
 documentation, the blog, the desktop design mockup and the boot error pages.
 This repository holds the website only; the operating system lives in
@@ -46,8 +46,8 @@ checkout:
 python scripts/import_os.py --os ../Chosenv-os
 ```
 
-The `Import from CHOSENV OS` workflow does the same every day and on demand, and
-commits the result when anything changed.
+The `Import from CHOSENV OS` workflow does the same on demand, but only once it can
+read the OS repository, which is private.
 
 ## The blog
 
@@ -75,7 +75,9 @@ names an `image:` of its own.
 ## Deploy
 
 `.github/workflows/pages.yml` checks and builds the site on every push to `main`
-and deploys it to GitHub Pages; `site-pages/CNAME` names the custom domain.
+and deploys it to GitHub Pages. In the repository's Settings, Pages, set the source
+to **GitHub Actions**. The build asks Pages for the site's address, so links and
+previews follow a custom domain set there with no edit here.
 
 ## License
 
