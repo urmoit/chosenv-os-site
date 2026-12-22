@@ -14,6 +14,7 @@ records the facts the site computes from the OS tree in ``os/manifest.json``:
 * ``todos`` / ``progress``: roadmap file titles and Implementation Order counts
   (the coverage page and the landing page's feature cards)
 * ``stats``: the ``stat_*`` numbers the landing page shows
+* ``os/todo/``: the todo tree in full, for the site's todo pages
 * ``dates``: when each docs page last changed in the OS history ("Last updated")
 
 The numbers are computed by the OS repository's own ``scripts/site/build.py``,
@@ -28,6 +29,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -51,6 +53,23 @@ def load_os_builder(os_root: Path):
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
+
+
+# A home folder in a path names a person, not the project; the site shows a stand-in.
+HOME_RE = re.compile(r"(/home/|-home-|C:\\{1,2}Users\\{1,2})(?!(?:user|end|default|runner|admin|public|ref)\b)[A-Za-z0-9._]+", re.I)
+
+
+def copy_todo(src: Path, dest: Path) -> int:
+    """Every Markdown file of todo/, for the site's todo pages."""
+    shutil.rmtree(dest, ignore_errors=True)
+    n = 0
+    for f in sorted(src.rglob("*.md")):
+        to = dest / f.relative_to(src)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        text = f.read_text(encoding="utf-8", errors="replace").replace("\0", "")
+        to.write_text(HOME_RE.sub(r"\1user", text), encoding="utf-8", newline="\n")
+        n += 1
+    return n
 
 
 def main() -> int:
@@ -86,13 +105,15 @@ def main() -> int:
             shutil.rmtree(SITE / name, ignore_errors=True)
             shutil.copytree(snap / name, SITE / name)
         shutil.copyfile(snap / "CHANGELOG.md", SITE / "os" / "CHANGELOG.md")
+        copied = copy_todo(snap / "todo", SITE / "os" / "todo")
     finally:
         shutil.rmtree(snap, ignore_errors=True)
     (SITE / "os").mkdir(exist_ok=True)
     (SITE / "os" / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n",
                                                encoding="utf-8", newline="\n")
     print(f"imported CHOSENV OS {commit[:12]} ({date}): {len(manifest['files'])} files, "
-          f"{sum(1 for _ in (SITE / 'docs').rglob('*.md'))} docs pages, {len(todos)} roadmap files")
+          f"{sum(1 for _ in (SITE / 'docs').rglob('*.md'))} docs pages, {len(todos)} roadmap files, "
+          f"{copied} todo pages")
     return 0
 
 

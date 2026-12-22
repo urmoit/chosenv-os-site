@@ -938,8 +938,10 @@ class Renderer:
         comment and `#` is ordinary text (`fill:#fff`), never a shell comment. A
         line naming `click` that cannot be tokenized fails the release rather than
         keep a `main` link."""
-        if RELEASE is None:
-            return source
+        if RELEASE is None:   # the todo graph links every roadmap file: send those to the site's own pages
+            up = depth_prefix(DOCS_BASE + page.url)
+            return re.sub(re.escape(self.facts["repo_url"]) + r"/(?:blob|tree)/main/(todo/[^\"\s#]*)",  # parser-allow: this repo's own graph
+                          lambda m: up + todo_page(m[1]) if todo_page(m[1]) else m[0], source, flags=re.I)
         out = []
         for line in source.split("\n"):
             if line.lstrip().startswith("%%"):
@@ -994,6 +996,8 @@ class Renderer:
             idx = repo_rel + "/index.md"
             if repo_rel.startswith("docs/") and idx in files:
                 target, repo_rel = ROOT / idx, idx
+            elif todo_page(repo_rel):
+                return posixpath.relpath(out_path(todo_page(repo_rel)), posixpath.dirname(out_path(DOCS_BASE + page.url)))
             else:
                 return f"{self.facts['repo_url']}/tree/{LINK_REF}/{repo_rel}"
         if repo_rel.startswith("docs/") and repo_rel.endswith(".md"):
@@ -1008,6 +1012,9 @@ class Renderer:
             return quote(rel, safe="/") + (f"#{frag}" if frag else "")
         if frag and repo_rel.endswith(".md"):
             self.pending_md_anchor_checks.append((page.rel, repo_rel, frag))
+        todo = todo_page(repo_rel)
+        if todo:
+            return posixpath.relpath(out_path(todo), posixpath.dirname(out_path(DOCS_BASE + page.url))) + (f"#{frag}" if frag else "")
         return self.blob_url(repo_rel) + (f"#{frag}" if frag else "")
 
     def collect(self, page: Page, tokens) -> None:
@@ -1186,6 +1193,18 @@ class Renderer:
 # --------------------------------------------------------------------------
 # Coverage
 # --------------------------------------------------------------------------
+
+def todo_page(repo_rel: str) -> str | None:
+    """Site path of the todo page for a repository path, or None."""
+    global _TODO_PAGES
+    import roadmap   # sibling module; it reads this one
+    if _TODO_PAGES is None:
+        _TODO_PAGES = roadmap.available()
+    return roadmap.site_target(repo_rel, _TODO_PAGES)
+
+
+_TODO_PAGES: set[str] | None = None
+
 
 def todo_files() -> list[str]:
     """Domain roadmap files of the OS repository (todo/NN-domain/TODO-*.md)."""
@@ -1451,7 +1470,7 @@ def coverage_page(pages: dict[str, Page], covered: dict[str, list[str]], records
             docs = covered[t]
             links = ", ".join(f'<a href="{pages[d].url or "./"}">{html.escape(pages[d].title)}</a>' for d in docs) \
                 or '<span class="missing">not yet documented</span>'
-            rows.append(f'<tr><td><a href="{{{{repo_url}}}}/blob/{LINK_REF}/{t}">{html.escape(todo_title(t))}</a></td><td>{links}</td></tr>')
+            rows.append(f'<tr><td><a href="../{todo_page(t)}">{html.escape(todo_title(t))}</a></td><td>{links}</td></tr>')
         rows.append("</tbody></table></div>")
     pct = (100 * done // total) if total else 100
     body = (f"<h1 id=\"documentation-coverage\">Documentation coverage</h1>"
@@ -1546,14 +1565,14 @@ def feature_cards(facts: dict, errors: list[str]) -> str:
         done, _partial, total = roadmap_progress(good) if good else (0, 0, 0)
         left = total - done
         status = "Roadmap complete" if total and not left else f"{left} roadmap section{'s' if left != 1 else ''} to go"
-        link = f"{facts['repo_url']}/blob/main/{good[0]}" if good else facts["repo_url"]
+        link = todo_page(good[0]) or "todo/" if good else "todo/"
         out.append(
             '<div class="feature-card">\n'
             f'    <div class="feature-card-icon">{card.get("icon", "")}</div>\n'
             f'    <h3>{html.escape(card.get("title", ""))}</h3>\n'
             f'    <p>{html.escape(card.get("text", ""))}</p>\n'
-            f'    <a class="feature-status" href="{html.escape(link)}" target="_blank" '
-            f'rel="noopener">{status}</a>\n'
+            f'    <a class="feature-status" href="{html.escape(link)}">'
+            f'{status}</a>\n'
             '</div>')
     return "\n".join(out)
 
@@ -1783,6 +1802,7 @@ def search_files(pages: dict[str, Page], layout: str, errors: list[str]) -> dict
 
 def build(facts: dict, errors: list[str]) -> dict[str, bytes]:
     """Return {site-relative path: bytes} for the whole site."""
+    sys.modules.setdefault("build", sys.modules[__name__])   # blog.py and roadmap.py read this module, not a second copy
     files: dict[str, bytes] = {}
     sources: dict[str, str] = {}   # site path -> the tracked file it is rendered from ("" = generated)
     # A release build publishes its docs tree only; the landing pages, assets,
@@ -1807,9 +1827,9 @@ def build(facts: dict, errors: list[str]) -> dict[str, bytes]:
             continue
         rel = src.relative_to(SITE_SRC).as_posix()
         data = src.read_bytes()
-        if src.suffix in TEMPLATE_EXTS and rel not in ("docs-template.html", "blog-template.html"):
+        if src.suffix in TEMPLATE_EXTS and rel not in ("docs-template.html", "blog-template.html", "todo-template.html"):
             data = render_template(data.decode("utf-8"), facts, f"site-pages/{rel}", errors).encode("utf-8")
-        if rel not in ("docs-template.html", "blog-template.html", FEATURES_FILE):
+        if rel not in ("docs-template.html", "blog-template.html", "todo-template.html", FEATURES_FILE):
             files[rel] = data
             sources[rel] = f"site-pages/{rel}"
     # 2. Docs.
@@ -1844,12 +1864,13 @@ def build(facts: dict, errors: list[str]) -> dict[str, bytes]:
         files[f"{DOCS_BASE}{found.url}"] = render_page(tpl, facts, all_pages, found).encode("utf-8")
         sources[f"{DOCS_BASE}{found.url}"] = ""
     if landing:
-        sys.modules.setdefault("build", sys.modules[__name__])   # blog.py reads this module, not a second copy
         import blog  # noqa: E402  (sibling module)
         for rel, (data, src) in blog.build(facts, dates, errors).items():
             if rel in files:
                 errors.append(f"blog: {rel} collides with a page of the same path")
             files[rel], sources[rel] = data, src
+        import roadmap  # noqa: E402  (sibling module)
+        files.update({k: v for k, (v, _) in roadmap.build(facts, errors).items()})
         for name in ("sitemap.xml", "robots.txt"):
             if name in files:
                 errors.append(f"site-pages/{name}: generated by build.py; remove the hand-written copy")
