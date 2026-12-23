@@ -151,6 +151,9 @@ Implement `usb_hid.c` with boot-protocol keyboard and mouse parsers. `usb_hid_pr
 - [ ] Re-submit interrupt transfer in completion handler for continuous polling
 - [ ] `usb_hid_disconnect(dev)`: cancel pending interrupt transfer; clear `usb_keyboard_active` / `usb_mouse_active` flags (§6)
 - [ ] Boot log: `[USB-HID] Keyboard slot=%u` / `[USB-HID] Mouse slot=%u`
+- [ ] Keyboard lights: send the output report when Caps, Num or Scroll Lock changes; the lock state is right today, the lights do not follow it
+- [ ] Arrow keys, Home and End of a USB keyboard reach the terminal: they reach menus and the name box only
+- [ ] Ctrl+ScrollLock twice (the test crash) from a USB keyboard; PS/2 only today
 - [ ] Commit: `"drivers: USB HID -- boot-protocol keyboard/mouse, SET_PROTOCOL(0), event injection"`
 
 ## 6. PS/2 ↔ USB Input Fallback
@@ -197,23 +200,32 @@ Process xHCI Port Status Change Events (TRB type `0x22`) from the event ring. On
 > [!NOTE]
 > Port Status Change Event TRB: `Port ID` field (bits 31:24) identifies the port. After receiving the event, read `PORTSC[Port ID - 1]` to determine current state: `CCS (bit 0)` = device present, `PED (bit 1)` = port enabled. A CCS=1 transition means a new device connected; CCS=0 means disconnect.
 
-- [ ] Event-ring ownership: ISR only acks + records the port-change, defers enumeration to a serialized worker (no ISR-context blocking); replaces the interim in-ISR enumeration in `01-boot-platform/TODO-17 §5`
-- [ ] In `xhci_event_loop()`: handle TRB type `0x22` (Port Status Change); extract port number; read `PORTSC`
-- [ ] CCS=1 path (connect): reset port via `PR` bit in PORTSC; wait for `PRC` (port reset complete); call `xhci_enumerate_device(hc, port)` which triggers HID or MSC probe
+- [x] Event-ring ownership: ISR only acks + records the port-change, defers enumeration to a serialized worker (no ISR-context blocking); replaces the interim in-ISR enumeration in `01-boot-platform/TODO-17 §5`
+  - The worker is a kernel thread in task 0 (`xhci_hotplug_start()`). `xhci_lock()` gives one owner at a time the command ring, the event ring and all EP0 and bulk rings: a mass-storage command with its recovery, or the enumeration of one port.
+  - Coarse on purpose: a completion is still matched by type, not by its TRB pointer. That belongs to `01-boot-platform/TODO-19 §16`.
+- [x] In `xhci_event_loop()`: handle TRB type `0x22` (Port Status Change); extract port number; read `PORTSC`
+  - Shipped differently: `xhci_event_poll()` only notes that a port event passed, and the worker scans the change bits of every PORTSC, so a dropped event or two devices plugged in together lose nothing.
+- [x] CCS=1 path (connect): reset port via `PR` bit in PORTSC; wait for `PRC` (port reset complete); call `xhci_enumerate_device(hc, port)` which triggers HID or MSC probe
 - [ ] CCS=0 path (disconnect): find device slot by port number in `hc->slot_map[]`; call `usb_device_detach(slot)`
+  - Done so far (`xhci_port_detach()`): the device is marked unplugged, HID polling stops and releases what it held, and mass-storage I/O fails at once instead of after its timeout. The items below are open.
   - If MSC: call `blkdev_unregister(blkdev)`, trigger VFS unmount, send desktop toast: `"USB drive %c:\\ safely removed"`
   - If HID: call `usb_hid_disconnect(dev)`; PS/2 re-activates via §6
 - [ ] `usb_device_detach(slot)`: cancel all pending TRBs on all endpoints (Stop Endpoint command); Disable Slot command; free slot context
   - For a HID device, stop through `xhci_hid_stop_polling()` first: a removed mouse sends no release, so its held button stays pressed otherwise.
     -> XREF: 01-boot-platform/TODO-18-usb-hid-keyboard-mouse.md §6 (item: "Device removed")
-- [ ] Boot log: `[xHCI] Port %u: device connected` / `Port %u: device disconnected`
+- [x] Boot log: shipped as `Hot-plug: device connected on port %u (speed=%u)` / `Hot-unplug: device removed from port %u`
 - [ ] Publish connect/disconnect via `knf_publish` on the `Device/*` catalog states (in addition to the desktop toast), so system subscribers observe USB hot-plug through the kernel notification facility (-> XREF: D02 T16 §5).
-- [ ] Once this section lands, tell `01-boot-platform/TODO-19 §16` its concurrency window now exists so its parked xHCI command-ring + BOT serialization becomes reachable
+- [x] Once this section lands, tell `01-boot-platform/TODO-19 §16` its concurrency window now exists so its parked xHCI command-ring + BOT serialization becomes reachable
   - Filed 2026-08-30 by the TODO-19 ADVANCE drain. TODO-19 §16 parked four SMP-serialization items on the finding that `xhci.c` enables MSI only after boot enumeration, so boot media I/O is never concurrent today and the defended window does not yet exist.
   - Deferring enumeration to a serialized worker (the first item of this section) is exactly what creates it: a hot-plug enumeration running concurrently with SMP USB block I/O.
   - -> XREF: `01-boot-platform/TODO-19 §16` (item: "Serialize command ring + correlate events")
 - [ ] MSC attach after boot: register a `usbN` blkdev, scan partitions and mount; `blkdev_register_all()` runs once at boot (`boot_storage.c:583`), so a late stick is never published
-- [ ] Runtime attach without MSI: `xhci_wait_command`/transfer waits drop Port Status Change events, so a no-MSI controller never enumerates a hot-plugged device (`xhci.c:893` log says otherwise)
+- [ ] Runtime attach without MSI: nothing wakes the hot-plug worker on a controller without MSI, or on any controller but the first, until USB disk I/O happens to pass a port event
+  - Port events are no longer dropped: `xhci_unlock()` hands them to the worker. Missing is a trigger: MSI-X (`qemu-xhci` offers only that), a vector per controller, or a slow periodic scan.
+- [ ] Connect debounce: wait until the connection is stable for 100 ms (USB 2.0 section 7.1.7.3) before the port reset; a plug that bounces on real hardware is enumerated once per bounce today
+- [ ] Drive every boot interface of a device: only the first is used, so a keyboard and mouse receiver gives a keyboard and no mouse
+- [ ] Reuse device entries: an unplugged device keeps its entry and its slot, and a failed enumeration keeps its slot and memory, so 64 attaches after boot exhaust the table; needs `usb_device_detach()` above and `blkdev_unregister()`
+- [ ] Release the controller when its owner is killed: a thread ended inside `xhci_lock()` keeps it, and every later USB transfer waits for ever; `ixfs_ops.c` (`owner_gone()`) shows the check by thread serial number
 - [ ] Commit: `"drivers: xHCI hot-plug -- Port Status Change TRB, attach/detach, MSC unmount, HID disconnect"`
 
 ## 9. USB Hub Class Driver

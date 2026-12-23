@@ -251,6 +251,7 @@ Found by the Codex adversarial review of the host-tools docs pages (`00-infrastr
 - [ ] Never clear a directory entry because its target inode could not be READ (`ixfs_fsck.c:575-585` treats a read failure as dangling); clear only a target proven free
 - [ ] Treat an unreadable snapshot-table block (`ixfs_fsck.c:491-492`, silent `continue`) as an incomplete reference graph that blocks every freeing pass
 - [ ] Correct the header claim (`ixfs_fsck.c:17`) so it names every pass the guard covers
+- [ ] Accept a journal record whose target is block 0, as mount does: the superblock is a legal target, and fsck counts it as an error today
 - [ ] Regression tests: an injected inode-read failure, a failed target-inode read and a failed snapshot-block read each leave the bitmap and dirents unchanged in fix mode
 - [ ] Commit: `"recovery: gate IXFS fsck repairs on complete, readable scans"`
 

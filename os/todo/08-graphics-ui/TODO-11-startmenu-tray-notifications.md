@@ -192,9 +192,12 @@ Typing in Start's search box, or clicking the taskbar's search button, opens sea
 - [x] `#define SYS_NOTIFY_SEND 54` in `syscall.h`; wire in dispatch table
 - [x] Boot degraded toast: when `kernel_subsystem_degraded_mask()` is non-zero after `boot_run_deferred()`, post one toast listing `kernel_subsystem_format_degraded()` names
   - XREF: 01-boot-platform/TODO-10 §7 promises "the user sees a notification listing what failed"; today the list reaches serial and the boot-health JSON only, because the splash is finished by then and no toast exists.
-  - Shipped 2026-12-19 in `src/desktop/notify.c` + `include/desktop/notify.h` (tests `src/kernel/test/test_notify.c`, 7 suites, TEST_CAT_DESKTOP). Deviations: `SYS_NOTIFY_SEND` keeps the 3-argument INT 0x80 ABI (title, body, packed `timeout_ms | icon_id << 32`, `notify_pack_arg()`), not the six-argument form above; hiding slides the card back out to the right instead of an alpha fade; DND is a `notify_set_quiet()` stand-in until Focus mode (TODO-09 section 7) ships; queue entries and visible slots are kmalloc'd because the test-flavor image has no BSS headroom; expired toasts are counted, not archived, until the notification center (section 6) exists.
-- [ ] System notifications: `net_on_connect()` → `notify_send("Network", "Connected to network", ICON_NETWORK, 4000)`; `usb_on_attach()` → toast; `disk_on_low_space()` → toast
-- [ ] Commit: `"notify: toast queue -- slide-in/out stacking, ring buffer, SYS_NOTIFY_SEND=54, DND-aware"`
+  - Shipped 2026-12-19 in `src/desktop/notify.c` + `include/desktop/notify.h` (tests `src/kernel/test/test_notify.c`, 7 suites, TEST_CAT_DESKTOP). Deviations: `SYS_NOTIFY_SEND` keeps the 3-argument INT 0x80 ABI (title, body, packed `timeout_ms | icon_id << 32`, `notify_pack_arg()`), not the six-argument form above; hiding slides the card back out to the right instead of an alpha fade; DND is `notify_set_quiet()`, switched from the notifications flyout, until Focus mode (TODO-09 section 7) ships; queue entries and visible slots are kmalloc'd because the test-flavor image has no BSS headroom; a toast that expires, or that DND or a full queue kept off the screen, moves to `src/desktop/notify_history.c` (since 2026-12-23), which the notification center (section 6) extends.
+- [x] System notifications (`src/desktop/system_toasts.c`): network connected, USB device attached, low disk space; drivers post to an interrupt-safe ring and the compositor thread shows the toast
+  - Network: posted on a DHCP ACK; a renewed lease with the same address stays silent.
+  - USB: posted by the xHCI hot-plug worker, once per port until the device is removed. Needs an MSI controller: without MSI nothing wakes the worker; that is open work of "Hot-Plug Interrupt Handling" in `04-drivers-hardware/TODO-10`.
+  - Low space: below 10 % free and never above 1 GiB, once per crossing, re-armed at 125 % of the threshold; checked every 60 s through `vfs_volume_space()` (FAT32 and IXFS; NTFS reports no free count, so it is skipped).
+- [x] Commit: `"notify: toast queue -- slide-in/out stacking, ring buffer, SYS_NOTIFY_SEND=54, DND-aware"`
 
 ## 6. Notification Center
 

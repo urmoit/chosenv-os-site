@@ -92,12 +92,15 @@ title: "TODO-04 -- Animation Engine"
 - [x] `int32_t gfx_ease_in_cubic(int32_t t)`, `gfx_ease_out_cubic(int32_t t)`, `gfx_ease_in_out_cubic(int32_t t)`
 - [x] `int32_t gfx_ease_bounce(int32_t t)` -- ease-out bounce; 4 parabolic segments; no float
 - [x] `int32_t gfx_ease_back(int32_t t)` -- ease-out with `s = 1.70158`; integer overshoot (output may briefly exceed 65536); clamp applied by caller at completion
+  - One exact floor of the whole polynomial, so the curve has a single peak and never steps backwards
 - [x] Named constants in `gfx_animate.h`: `#define GFX_EASE_LINEAR gfx_ease_linear` (and similarly for all 9)
 - [x] Unit-testable: `gfx_ease_out_cubic(0) == 0`, `gfx_ease_out_cubic(65536) == 65536`, `gfx_ease_bounce(65536) == 65536`; log these in a `gfx_anim_self_test()` function called once at init
 - [x] Add the three design easing curves from the motion tokens
   - `gfx_ease_decelerate`, `gfx_ease_accelerate`, `gfx_ease_standard` as fixed-point cubic-bezier evaluators of the `motion.ease_*` control points in `docs/design/tokens.json` (decelerate `0,0,0,1`, accelerate `1,0,1,1`, standard `0.8,0,0.2,1`)
   - Extend `scripts/site/gen_theme_header.py` to emit the control points as 16.16 constants (`THEME_EASE_<NAME>_X1/Y1/X2/Y2`) so the curves come from the tokens, not literals
+  - The generator refuses a control value outside 0 to 1, because the kernel would clamp it
   - Shell surfaces use ONLY these three curves and the `THEME_MOTION_*_MS` durations; the quad/cubic/bounce/back set stays for app content
+  - In use by quick settings (decelerate in, accelerate out), context menus and toasts (decelerate) and the snap slide (standard)
 - [x] Commit: `"gfx/anim: easing functions -- quad/cubic/bounce/back plus the design's decelerate/accelerate/standard curves"`
 
 ## 3. Global Animation Manager

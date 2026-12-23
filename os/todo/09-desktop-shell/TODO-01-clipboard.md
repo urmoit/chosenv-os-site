@@ -61,15 +61,16 @@ title: "TODO-01 -- Clipboard System"
 - [x] `typedef enum { CLIP_NONE=0, CLIP_TEXT=1, CLIP_IMAGE=2, CLIP_FILES=3, CLIP_HTML=4 } clip_format_t;` in `clipboard.h`
 - [x] `typedef struct { clip_format_t format; uint8_t *data; uint32_t size; uint32_t source_pid; int64_t timestamp; uint8_t from_pmm; } clipboard_t;` in `clipboard.h`
 - [x] `void clipboard_set(clip_format_t fmt, const void *data, uint32_t size)` -- free old; alloc new; copy; update metadata
-  - Shipped as `int clipboard_set(...)` (0 or a negative `CLIP_ERR_*`) so an allocation failure is reported, not swallowed. Payload is a refcounted blob (header + data in one allocation); `<= 4 KiB` total from `kmalloc`, larger from `pmm_alloc_contiguous`; hard cap `CLIPBOARD_MAX_BYTES` (16 MiB). `source_pid` from `task_current()`; `timestamp` is ms since boot (`uptime_ns()`), since `time_now()` does not exist yet.
+  - Shipped as `int clipboard_set(...)` (0 or a negative `CLIP_ERR_*`) so an allocation failure is reported, not swallowed. Payload is a refcounted blob (header + data in one allocation); `<= 4 KiB` total from `kmalloc`, larger from `pmm_alloc_pages_hhdm` (direct map, so a caller's own low mappings cannot cover it); hard cap `CLIPBOARD_MAX_BYTES` (16 MiB). `source_pid` from `task_current()`; `timestamp` is ms since boot (`uptime_ns()`), since `time_now()` does not exist yet; it is taken under the lock, so it never runs backwards against `seq`.
 - [x] `int clipboard_get(clip_format_t fmt, void *buf, uint32_t max)` -- format check; memcpy; return bytes or -1
-  - `buf == NULL && max == 0` is a size query (needed by the Win32 stubs). The copy happens outside the lock against a referenced blob.
+  - `buf == NULL && max == 0` is a size query (needed by the Win32 stubs), answered under the lock without a blob reference. The copy happens outside the lock against a referenced blob.
 - [x] `int clipboard_has(clip_format_t fmt)` -- quick format check
 - [x] `void clipboard_clear(void)` -- free data; reset to `CLIP_NONE`
-- [x] `void clipboard_set_bitmap(const uint32_t *pixels, uint32_t w, uint32_t h)` -- pack w+h header + pixel data; `clipboard_set(CLIP_IMAGE, ...)`; called from screenshot (08-graphics-ui/TODO-09 §5)
-  - Shipped as `int`; `w*h*4` computed in 64 bits and refused above the cap. Payload layout: `clip_bitmap_header_t {width, height}` then XRGB pixels.
+- [x] `void clipboard_set_bitmap(const uint32_t *pixels, uint32_t w, uint32_t h)` -- pack w+h header + pixel data; store as `CLIP_IMAGE`
+  - Shipped as `int`; the pixel count is checked against the cap before it is scaled to bytes or the header is added, so neither step can wrap. Payload layout: `clip_bitmap_header_t {width, height}` then XRGB pixels.
+  - It has no caller yet. PrintScreen, which will call it, belongs to the Screenshot section (-> XREF: `08-graphics-ui/TODO-09` §5, item "PrintScreen intercept in `desktop_handle_key()`").
 - [x] `#define SYS_CLIPBOARD_SET 56`, `#define SYS_CLIPBOARD_GET 57` in `syscall.h`; add dispatch handlers; wire into syscall table
-  - Back ends `clipboard_sys_set/get` in `src/desktop/clipboard.c`: `ProbeForRead`/`ProbeForWrite` then `copy_from_user`/`copy_to_user` with no lock held; `abi/generated/abi_contract.h` regenerated (new `CHOSENV_OS_ABI_HASH`). Not in the pledge CORE set, so a pledged process is refused (fail-closed).
+  - Back ends `clipboard_sys_set/get` in `src/desktop/clipboard.c`: `ProbeForRead`/`ProbeForWrite` then `copy_from_user`/`copy_to_user` with no lock held; `abi/generated/abi_contract.h` regenerated (new `CHOSENV_OS_ABI_HASH`). Successful calls are proven from ring 3: set, size query, truncated and full read and a 6000-byte payload in `user/test/test_ipc.c`, and two processes reading what the other wrote in `test_process.c`. Not in the pledge CORE set, so a pledged process is refused (fail-closed).
 - [x] `spinlock_t g_clipboard_lock` -- protect `g_clipboard` in `clipboard_set/get/clear`
   - The lock is a member of `clipboard_t` (`spin_lock_irqsave`); nothing is allocated, freed or bulk-copied while it is held. Every set/clear bumps `seq` (`clipboard_sequence()`, Win32 `GetClipboardSequenceNumber` parity). Unit tests: `src/kernel/test/test_clipboard.c` (7 suites, `TEST_CAT_DESKTOP`).
 - [x] Commit: `"clipboard: kernel buffer -- clip_format_t, set/get/has/clear, PMM/kmalloc alloc, SYS_CLIPBOARD_SET/GET=56/57"`

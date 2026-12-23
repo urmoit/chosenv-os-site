@@ -1,21 +1,22 @@
-<!-- docs: covers=todo/09-desktop-shell/TODO-01-clipboard.md sources=src/kernel/drivers/keyboard.c,src/kernel/ipc/signal.c,include/desktop/controls.h,include/desktop/theme_tokens.h,include/icon_store.h reviewed=2026-09-29 order=7 -->
+<!-- docs: covers=todo/09-desktop-shell/TODO-01-clipboard.md sources=src/desktop/clipboard.c,include/desktop/clipboard.h,src/kernel/drivers/keyboard.c,src/kernel/ipc/signal.c,include/desktop/controls.h,include/desktop/theme_tokens.h,include/icon_store.h reviewed=2026-12-23 order=7 -->
 # Clipboard
 
 ## What is it?
 
-The clipboard is the system-wide buffer behind Copy, Cut and Paste, plus the Win+V history of recent copies. This roadmap plans a kernel clipboard with typed formats, Ctrl+C, Ctrl+X and Ctrl+V routed to the focused control, the Win32 clipboard functions, a 25-entry history popup and several formats held at once. Nothing is implemented yet: there is no clipboard buffer, no clipboard syscall and no clipboard API in the tree.
+The clipboard is the system-wide buffer behind Copy, Cut and Paste, plus the Win+V history of recent copies. This roadmap plans a kernel clipboard with typed formats, Ctrl+C, Ctrl+X and Ctrl+V routed to the focused control, the Win32 clipboard functions, a 25-entry history popup and several formats held at once. The kernel buffer and its two system calls are in place. Nothing on the desktop uses them yet.
 
 ## How does it work?
 
-**Today.** No clipboard exists, and the one shortcut the plan builds on behaves differently from what the plan assumes. The keyboard driver turns Ctrl plus a letter into a control code, and for code 3 (Ctrl+C) it calls `signal_ctrl_c()` and returns ([`keyboard.c`](../../src/kernel/drivers/keyboard.c)). `signal_ctrl_c()` sends SIGINT to the console's foreground process group, or does nothing when there is none ([`signal.c`](../../src/kernel/ipc/signal.c)). No foreground group is set today, because `cmd.exe` never claims the console, and pending signals are not delivered yet ([Process Model Extensions](../kernel/process-model-extensions.md)), so Ctrl+C currently does nothing at all: it neither interrupts a program nor reaches the terminal or a text box. The text box control stores up to 128 characters and a cursor position, with no selection fields ([`controls.h`](../../include/desktop/controls.h)). What does exist for the future feature is presentation only: the `ICON_CUT`, `ICON_COPY`, `ICON_PASTE` and `ICON_CLIPBOARD` icons ([`icon_store.h`](../../include/icon_store.h)) and the history popup size tokens `THEME_SIZE_CLIPBOARD_WIDTH` (360) and `THEME_SIZE_CLIPBOARD_MAX_HEIGHT` (480) ([`theme_tokens.h`](../../include/desktop/theme_tokens.h)).
+**Kernel buffer (shipped).** [`clipboard.c`](../../src/desktop/clipboard.c) holds one item with a format tag. Data up to 4 KB comes from `kmalloc()`, larger data from whole pages, and one item can be at most 16 MB plus a small header. The data is counted by reference: a reader copies it out without holding the lock, so a long read never blocks a copy on another CPU. Every change raises a sequence number, so a program can tell whether anything changed.
 
-**Planned design.**
+**Ctrl+C today.** The keyboard driver turns Ctrl plus a letter into a control code, and for Ctrl+C it calls `signal_ctrl_c()` ([`keyboard.c`](../../src/kernel/drivers/keyboard.c)), which sends SIGINT to the console's foreground process group ([`signal.c`](../../src/kernel/ipc/signal.c)). No foreground group is set today, so Ctrl+C neither copies nor interrupts.
 
-1. **Kernel buffer.** One global clipboard guarded by a spinlock, holding a format tag (none, text, image, file list or HTML) and the data. Data up to 4 KB comes from `kmalloc()`, larger data from `pmm_alloc_contiguous()`. Two syscalls set and read it.
-2. **Shortcuts.** Ctrl+C, Ctrl+X and Ctrl+V go to the focused control. In the terminal, Ctrl+C copies when text is selected and sends SIGINT otherwise. That needs the keyboard path above changed first, because the driver consumes Ctrl+C before any window sees it.
-3. **Win32 API.** `OpenClipboard`, `SetClipboardData`, `GetClipboardData` and `EmptyClipboard`, mapping `CF_TEXT` (1), `CF_BITMAP` (2), `CF_UNICODETEXT` (13) and `CF_HDROP` (15) onto the kernel formats.
-4. **History.** A 25-entry ring filled by every copy, shown by Win+V as an acrylic popup, with the source program's name taken from the copying task. It can be turned off in the Registry.
-5. **Multiple formats.** Up to four formats per copy, so a paste target can pick the richest one it understands, with HTML reduced to plain text when needed.
+**Planned next.**
+
+1. **Shortcuts.** Ctrl+C, Ctrl+X and Ctrl+V go to the focused control. In the terminal, Ctrl+C copies when text is selected and sends SIGINT otherwise. That needs the keyboard path above changed first, because the driver consumes Ctrl+C before any window sees it.
+2. **Win32 API.** `OpenClipboard`, `SetClipboardData`, `GetClipboardData` and `EmptyClipboard`, mapping `CF_TEXT` (1), `CF_BITMAP` (2), `CF_UNICODETEXT` (13) and `CF_HDROP` (15) onto the kernel formats.
+3. **History.** A 25-entry ring filled by every copy, shown by Win+V as an acrylic popup, with the source program's name taken from the copying task. It can be turned off in the Registry.
+4. **Multiple formats.** Up to four formats per copy, so a paste target can pick the richest one it understands, with HTML reduced to plain text when needed.
 
 ```mermaid
 flowchart LR
@@ -31,21 +32,18 @@ flowchart LR
 
 | Interface | Status |
 | --- | --- |
-| `clipboard_set()`, `clipboard_get()`, `clipboard_has()`, `clipboard_clear()` | Planned |
-| Clipboard set and get syscalls | Planned; no numbers are assigned yet |
+| `clipboard_set()`, `clipboard_get()`, `clipboard_has()`, `clipboard_clear()`, `clipboard_set_bitmap()`, `clipboard_sequence()` | Shipped, inside the kernel |
+| `sys_clipboard_set()` (56), `sys_clipboard_get()` (57) | Shipped, for user programs |
 | `OpenClipboard`, `SetClipboardData`, `GetClipboardData`, `EmptyClipboard` | Planned |
 | `NtUserOpenClipboard` and the other shadow clipboard calls | Reserved in the [Win32k shadow master table](../graphics/win32k-shadow-master-table.md); none registered |
 | `HKLM\SYSTEM\Clipboard` history settings | Planned |
 
 ## How do I use it?
 
-It cannot be used yet. Ctrl+C is taken by the keyboard driver for SIGINT, and since the shell sets no foreground group it has no effect today.
+A program can call `sys_clipboard_set()` and `sys_clipboard_get()` from `user/include/syscall.h`; asking with no buffer returns the size. From the keyboard it cannot be used yet, because the Copy and Paste shortcuts are the next section.
 
 ## What is not implemented yet?
 
-Everything:
-
-- [Kernel Clipboard Buffer](../../todo/09-desktop-shell/TODO-01-clipboard.md#1-kernel-clipboard-buffer)
 - [Keyboard Shortcut Wiring](../../todo/09-desktop-shell/TODO-01-clipboard.md#2-keyboard-shortcut-wiring), including the change to the keyboard driver's Ctrl+C path
 - [Win32 Clipboard API Stubs](../../todo/09-desktop-shell/TODO-01-clipboard.md#3-win32-clipboard-api-stubs)
 - [Clipboard History](../../todo/09-desktop-shell/TODO-01-clipboard.md#4-clipboard-history)
@@ -55,7 +53,7 @@ Text selection in controls is a prerequisite owned by the widget work in [Extend
 
 ## How does it compare with Windows 11 and Linux?
 
-Windows 11 has one global clipboard through `SetClipboardData`, several formats per copy and the Win+V history. On Linux, X11 has separate PRIMARY and CLIPBOARD selections negotiated between programs, Wayland has equivalents, and history comes from third-party tools such as CopyQ or Parcellite. CHOSENV OS has no clipboard yet. The plan follows the Windows model, keeps the history in the kernel instead of a separate daemon, and decides between copy and SIGINT in one place so that Ctrl+C in a terminal behaves predictably.
+Windows 11 has one global clipboard through `SetClipboardData`, several formats per copy and the Win+V history. On Linux, X11 has separate PRIMARY and CLIPBOARD selections negotiated between programs, Wayland has equivalents, and history comes from third-party tools such as CopyQ or Parcellite. CHOSENV OS has the buffer but no shortcuts or history yet. The plan follows the Windows model, keeps the history in the kernel instead of a separate daemon, and decides between copy and SIGINT in one place so that Ctrl+C in a terminal behaves predictably.
 
 ## See also
 

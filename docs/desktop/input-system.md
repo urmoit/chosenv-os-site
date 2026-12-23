@@ -1,4 +1,4 @@
-<!-- docs: covers=todo/06-desktop-foundation/TODO-03-input-system.md sources=src/kernel/drivers/keyboard.c,src/kernel/drivers/mouse.c,src/desktop/terminal.c,src/desktop/controls.c,src/desktop/wm.c reviewed=2026-09-29 order=3 -->
+<!-- docs: covers=todo/06-desktop-foundation/TODO-03-input-system.md sources=src/kernel/drivers/keyboard.c,src/kernel/drivers/input_modifiers.c,include/kernel/input.h,src/kernel/drivers/mouse.c,src/desktop/terminal.c,src/desktop/controls.c,src/desktop/wm.c reviewed=2026-12-23 order=3 -->
 # Keyboard and Mouse Input
 
 ## What is it?
@@ -7,9 +7,9 @@ Input routing decides which program receives a key press or a mouse click. This 
 
 ## How does it work?
 
-**Keyboard.** The PS/2 interrupt handler in [`keyboard.c`](../../src/kernel/drivers/keyboard.c) reads a scan code and turns it into an ASCII character on the spot. It keeps four private flags for Shift, Ctrl, Alt and Caps Lock. Left and right Shift share one flag, and the right-hand Ctrl and Alt keys and the Windows keys are not tracked at all: after the `E0` prefix byte only the four arrow keys are handled. A few combinations are acted on inside the handler: Alt+F4 queues a close of the focused window, Ctrl+C raises the console interrupt signal, and Ctrl+Scroll Lock is the crash-dump hook.
+**Keyboard.** The PS/2 interrupt handler in [`keyboard.c`](../../src/kernel/drivers/keyboard.c) passes every scan code through [`input_modifiers.c`](../../src/kernel/drivers/input_modifiers.c) first. That file tracks left and right Shift, Ctrl, Alt and Windows keys separately, plus Caps Lock, Num Lock and Scroll Lock, for PS/2 and USB keyboards alike. `input_get_modifiers()` returns the whole state as one `MOD_*` mask and never blocks. Other keys become ASCII characters on the spot. A few combinations are recognised in the handler: Alt+F4 queues a close of the focused window, Alt+Tab opens the task switcher, Win+A opens Quick Settings, Win+N opens the calendar and notifications, and Ctrl+Scroll Lock is the crash-dump hook. The handler only posts these as events; the desktop acts on them in its own thread.
 
-Every other character goes straight to the Command Prompt if its window exists (`terminal_key_input()` in [`terminal.c`](../../src/desktop/terminal.c)), otherwise into a 256-byte ring buffer read by the console. The window manager's focus is never consulted, so keys reach the terminal even when another window is focused, and no control ever receives a key press. USB keyboards enter the same path through `keyboard_inject_hid_key()`, which decodes only the Ctrl and Shift bits of the HID modifier byte.
+Every other character goes to an open desktop menu or name box, then to the Command Prompt if its window exists (`terminal_key_input()` in [`terminal.c`](../../src/desktop/terminal.c)), otherwise into a 256-byte ring buffer read by the console. The window manager's focus is not consulted yet, so keys reach the terminal even when another window is focused, and no control receives a key press. USB keyboards enter the same path through `keyboard_inject_hid_key()`.
 
 **Mouse.** [`mouse.c`](../../src/kernel/drivers/mouse.c) keeps one shared cursor position and button mask under a spinlock, fed by PS/2 packets, USB relative reports, and absolute positions from the VirtIO tablet and VirtualBox. Positions are clamped to the screen. The [compositor](compositor.md) reads the merged state and passes it to the desktop, then to the window manager, which forwards clicks to controls inside the window with `ctrl_handle_mouse()`.
 
@@ -32,7 +32,8 @@ flowchart LR
 | `keyboard_inject_scancode()`, `keyboard_inject_hid_key()` | Shipped: test and USB entry points |
 | `terminal_key_input()`, `terminal_is_open()` | Shipped: the terminal's input path |
 | `mouse_update_relative()`, `mouse_merge_absolute()` | Shipped: pointer sources |
-| `input_get_modifiers()`, `struct key_event`, `input_dispatch()` | Planned, section 1 and 2 |
+| `input_get_modifiers()`, `MOD_*` masks | Shipped: modifier and lock state, readable from any context |
+| `struct key_event`, `input_dispatch()` | Planned, section 2 |
 | `wm_register_hotkey()` | Planned, section 4 |
 
 ## How do I use it?
@@ -41,7 +42,7 @@ Type in the Command Prompt after boot. Arrow keys recall shell history and Alt+F
 
 ## What is not implemented yet?
 
-- **Modifier state**: [Modifier Key Tracking](../../todo/06-desktop-foundation/TODO-03-input-system.md#1-modifier-key-tracking), with left and right keys and the Windows key.
+- **Keyboard lights**: Caps Lock, Num Lock and Scroll Lock work, but the lights on the keyboard do not follow them. For USB keyboards this belongs to the [USB HID Class Driver](../../todo/04-drivers-hardware/TODO-10-usb-stack.md#5-usb-hid-class-driver).
 - **Event pipeline**: [Key Event Struct + Dispatch Pipeline](../../todo/06-desktop-foundation/TODO-03-input-system.md#2-key-event-struct--dispatch-pipeline), routing keys to the focused window.
 - **Tab navigation**: [Focus Model and Tab Navigation](../../todo/06-desktop-foundation/TODO-03-input-system.md#3-focus-model-and-tab-navigation), with Enter and Escape for dialogs.
 - **Hotkey table**: [Global Hotkey Dispatch Table](../../todo/06-desktop-foundation/TODO-03-input-system.md#4-global-hotkey-dispatch-table). [Keyboard Shortcuts](../../todo/08-graphics-ui/TODO-08-window-manager.md#5-keyboard-shortcuts--task-switching) in the window manager roadmap plans a second table; reconciling them into one is filed in section 4.

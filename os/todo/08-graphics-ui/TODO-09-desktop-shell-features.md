@@ -86,7 +86,7 @@ title: "TODO-09 -- Desktop Shell Features"
   - Not from `wm_composite()`: that runs with the scheduler disabled, and item callbacks touch the file system and create tasks.
 - [x] Menu visuals per `docs/design/shell.md#context-menus`: 256 px wide, 4 px padding, 32 px items (16 px glyph, 12 px gap, label, chevron or shortcut hint), full-width 1 px separators
   - Menu acrylic `THEME_MAT_DARK_MENU_*` (tint, opacity, blur; `gfx_acrylic()` fixes the grain and the light theme waits for `theme_get()`), radius 8, `THEME_ELEV_FLYOUT_*`; hover `subtle_fill_hover` with radius 4
-- [ ] Commit: `"desktop: context_menu engine -- Acrylic popup, submenus, keyboard nav, outside-click auto-close"`
+- [x] Commit: `"desktop: context_menu engine -- Acrylic popup, submenus, keyboard nav, outside-click auto-close"`
 
 ## 2. Desktop Right-Click Menu
 
@@ -106,14 +106,19 @@ Right-click on wallpaper → the desktop menu in the order fixed by `docs/design
 - [x] `static struct menu_item desktop_menu[]` + view/sort/new submenu arrays in `desktop_rightclick.c`
 - [x] `void desktop_show_context_menu(int32_t x, int32_t y)` -- calls `context_menu_show()` with desktop menu
 - [x] Right-click handler in `desktop_handle_mouse()`: if no window, taskbar, flyout or desktop icon at cursor → `desktop_show_context_menu()`
-- [/] View submenu callbacks: set icon size (small=32 in 64x70 cells, medium=48 in 76x86, large=96 in 120x132; `THEME_SIZE_DESKTOP_*`, `docs/design/shell.md#desktop`); persist to `HKCU\Software\CHOSENV\Shell\Desktop\IconSize`
-  - Sizes work and are written to the key; they return to Medium after a reboot because nothing calls `registry_load_hives()` yet (registry hive persistence).
-- [/] Sort By callbacks: `desktop_icons_sort(list, DESKTOP_SORT_NAME|SIZE|TYPE|DATE)`, folders first, saved to `SortBy` in the same key (same reboot limit)
+- [x] View submenu callbacks: set icon size (small=32 in 64x70 cells, medium=48 in 76x86, large=96 in 120x132; `docs/design/shell.md#desktop`); kept across reboots in `HKCU\Software\CHOSENV\Shell\Desktop\IconSize`
+  - `src/kernel/registry_user_hive.c` loads HKCU at boot and saves it from a worker 0.5 s after the last change (5 s at most), and at shutdown.
+  - Two files, `DEFAULT.hive` and `DEFAULT2.hive`, are written in turn with checksums; a missing, short or damaged file falls back to the other copy, then to the defaults.
+  - Only HKCU persists. The HKLM hives still wait for `02-kernel-core/TODO-35`.
+- [x] Sort By callbacks: `desktop_icons_sort(list, DESKTOP_SORT_NAME|SIZE|TYPE|DATE)`, folders first, saved to `SortBy` in the same key and kept across reboots
 - [x] Refresh: `desktop_icons_rescan()` re-scans `C:\Users\Default\Desktop\`
-- [/] New Folder: creates `New folder`, `New folder (2)`, ... with `vfs_create(path, VFS_DIRECTORY)`; naming it at creation waits for inline rename in `08-graphics-ui/TODO-08` §4 (`dialog_input()` does not exist)
-- [x] New Text Document: `vfs_create("C:\\Users\\Default\\Desktop\\New Text Document.txt", VFS_FILE)` → `desktop_icons_rescan()`
+- [x] New Folder: creates `New folder`, `New folder (2)`, ... with `vfs_create(path, VFS_DIRECTORY)`, then opens a name box on its icon with the name selected (`src/desktop/desktop_rename.c`)
+  - Enter or a click elsewhere renames it, Escape keeps the default name. The box takes the keys on both keyboard paths, so none reach the Terminal.
+  - A name that is empty, too long, reserved, taken or has a forbidden character is refused with a toast.
+  - F2 and renaming an existing icon need icon selection, owned by `08-graphics-ui/TODO-08` §4 (which has no F2 item yet).
+- [x] New Text Document: creates `New Text Document.txt` (then ` (2)`, ...) and opens the same name box with only the part before `.txt` selected
 - [x] Desktop menu order per `docs/design/shell.md#context-menus`: View, Sort by, Refresh | New | Display settings, Personalize | Open in Terminal, Show more options (Shift+F10)
-- [ ] Commit: `"desktop: right-click menu -- view/sort/new/refresh/settings using context_menu engine"`
+- [x] Commit: `"desktop: right-click menu -- view/sort/new/refresh/settings using context_menu engine"`
 
 ## 3. Wallpaper Engine
 
@@ -192,11 +197,11 @@ Intercept PrintScreen in keyboard handler. `screenshot_capture_full()`: copy com
 > LUT application: after `wm_composite()` completes the full frame but before `fb_blit()` to screen: iterate every pixel in the back buffer; apply `G = G * g_nl_g_scale >> 8`; `B = B * g_nl_b_scale >> 8` (pre-compute `g_nl_g_scale = 256 * (1 - 0.3 * strength/100)` and `g_nl_b_scale = 256 * (1 - 0.6 * strength/100)` as integers when strength changes -- avoid per-pixel floats). When disabled: skip LUT pass entirely (check `g_night_light_enabled` flag). **Schedule**: `night_light_tick()` called from a background kernel timer task every 60 s; `rtc_read(&t)`; compare `t.hour*60+t.min` against schedule start/end; if in range: `night_light_set_active(1, 60)` (default 60%); else: `night_light_set_active(0, 0)`. Performance: at 1920×1080 = 2M pixels × 2 multiply+shift ops ≈ 4M operations; should complete < 2 ms.
 
 - [ ] `void night_light_init(void)` -- read Registry enabled/strength/schedule; compute `g_nl_g_scale/b_scale`; start schedule timer task
-- [ ] `void night_light_set_active(int enabled, int strength_pct)` -- clamp strength 0–100; recompute integer scales; `g_night_light_enabled = enabled`; `wm_mark_dirty()`; persist to Registry
-- [ ] `void night_light_apply(uint32_t *pixels, uint32_t count)` -- if disabled: return; iterate; `g = (ARGB>>8)&0xFF; g = g * g_nl_g_scale >> 8; b = ARGB&0xFF; b = b * g_nl_b_scale >> 8;` repack ARGB
-- [ ] `wm_composite()`: after final blit assembly but before `fb_blit()`: `night_light_apply(back_buffer, fb_w * fb_h)`
+- [ ] Keep `Enabled` and `Strength` in the Registry: `night_light_set_active()` clamps, computes the scales and asks for a frame, but the setting is lost at restart
+- [x] `night_light_apply(pixels, w, h, stride)`: integer warm shift of green and blue, no work while off, both pixel byte orders
+- [x] `wm_composite()` tints the finished frame before it is presented
 - [ ] `night_light_tick()` scheduled task: `rtc_read()`; compare against schedule HHMM; toggle automatically
-- [ ] `int night_light_enabled(void)` + `int night_light_strength(void)` -- read-only accessors for quick settings
+- [x] `night_light_enabled()` and `night_light_strength()`: read-only accessors for Quick Settings
 - [ ] Commit: `"desktop: night light -- integer LUT warm shift, Registry schedule, compositor apply pass"`
 
 ## 7. Focus / Do Not Disturb
@@ -233,24 +238,30 @@ Per `docs/design/shell.md#quick-settings`: Win+A or a click on the tray's system
 **Files:** `src/desktop/quick_settings.c` (new), `include/desktop/quick_settings.h` (new)
 
 > [!NOTE]
-> Flyout window: `wm_create_window(NULL, fb_w - 360 - 12, fb_h - 48 - 12 - QS_H, 360, QS_H, WM_FLAG_VISIBLE)` at z_order=30000, `QS_H` from content (24 px top padding + 2 tile rows + 2 sliders + footer). Flyout acrylic (`mat.flyout`). Open: opacity 0→255 and y +12 px → 0 over `THEME_MOTION_NORMAL_MS` with `gfx_ease_decelerate`. Tile grid: 3 columns x 2 rows, each a 96 x 48 button (`radius.control`) over a caption label, 12 px gaps; off = `control_fill` + `stroke_control`, on = `accent` with the glyph in `text_on_accent`; hover `control_fill_hover` / `accent_hover`. Volume/Brightness: `ctrl_create_slider()` per `docs/design/controls.md#slider` -- wire Volume to `volume_set()` stub, Brightness to `brightness_set()` stub. Night light tile toggles `night_light_set_active()`. Footer band: 8% black (dark) / 35% white (light). Outside click: `qs_mouse_handler()` → `quick_settings_close()`. Escape closes. Display scale lives in Settings, not here.
+> Flyout window: `wm_create_window(NULL, fb_w - 360 - 12, fb_h - 48 - 12 - QS_H, 360, QS_H, WM_FLAG_VISIBLE)` at z_order=30000, `QS_H` from content (24 px top padding + 2 tile rows + 2 sliders + footer). Flyout acrylic (`mat.flyout`). Open: opacity 0→255 and y +12 px → 0 over `THEME_MOTION_NORMAL_MS` with `gfx_ease_decelerate`. Tile grid: 3 columns x 2 rows, each a 96 x 48 button (`radius.control`) over a caption label, 12 px gaps; off = `control_fill` + `stroke_control`, on = `accent` with the glyph in `text_on_accent`; hover `control_fill_hover` / `accent_hover`. Volume/Brightness: `ctrl_create_slider()` per `docs/design/controls.md#slider` with their owners registered through `quick_settings_register_level()`. Night light tile toggles `night_light_set_active()`. Footer band: 8% black (dark) / 35% white (light). Outside click: `qs_mouse_handler()` → `quick_settings_close()`. Escape closes. Display scale lives in Settings, not here.
 
 - [x] `void quick_settings_open(void)`: create the anchored 360 px flyout at z_order=30000; fade + 12 px rise; build tile + slider controls
 - [x] `void quick_settings_close(void)`: fade out over `THEME_MOTION_FAST_MS`; `on_complete` → `wm_destroy_window(panel_wh)`
 - [x] `int quick_settings_is_open(void)` -- for hotkey toggle
-- [x] Tile implementation: `qs_tile_t { uint32_t icon_id; char label[32]; int (*get_state)(void); void (*toggle)(void); }` + the 6 tiles in spec order: Wi-Fi, Bluetooth, Airplane mode, Energy saver, Night light, Accessibility
-- [x] Wi-Fi tile: state = `net_is_connected()` (from TODO-01 networking); toggle = stub log
-- [x] Night Light tile: state = `night_light_enabled()`; toggle = `night_light_set_active(!enabled, 60)`
-- [ ] Bluetooth, Airplane mode, Energy saver, Accessibility tiles: state from their owners (stubs log until the owner lands); Accessibility opens a sub-page, not a toggle
+- [x] Tiles in spec order (Wi-Fi, Bluetooth, Airplane mode, Energy saver, Night light, Accessibility), each fed by an owner: `struct qs_provider { available, is_on, toggle, text }` through `quick_settings_register_tile()`
+  - A tile without an owner reads "Not available", in the disabled look of `docs/design/controls.md`, and takes no click; sliders use `struct qs_level` the same way
+- [x] Wi-Fi tile: "Not available" until a Wi-Fi driver registers it -> XREF: `04-drivers-hardware/TODO-15-wifi-drivers.md`
+  - The tray's network glyph shows the real wired link (`rtl8139_link_up()`): bright with a link, dimmed without
+- [x] Night light tile works: `src/desktop/night_light.c` tints the finished frame at 60 percent (about 2 ms at 1920x1080)
+  - Restart persistence, schedule and strength setting stay with §6 of this file; the mouse pointer is not tinted
+- [x] Bluetooth, Airplane mode and Energy saver tiles: no owner exists yet, so each reads "Not available" and does nothing; the owner registers a provider when it lands
+  - Bluetooth -> XREF: `04-drivers-hardware/TODO-16-bluetooth.md` §9; Energy saver -> XREF: `02-kernel-core/TODO-26-power-management.md` §29
   - Airplane mode state -> XREF: `04-drivers-hardware/TODO-15-wifi-drivers.md` §11 (Airplane Mode Radio Coordinator)
-- [x] Volume + Brightness sliders: `ctrl_create_slider(panel_wh, x, y, w, 20, 0, 100, vol, HORIZ, on_vol_change)` -- `on_vol_change` calls `volume_set(v)` stub
+- [/] Accessibility sub-page: owned by §10 (Quick Settings Pages, Pager and Edit Mode), because none of its switches exists yet; until then the tile reads "Not available"
+- [x] Volume and brightness sliders, 0 to 100, from `quick_settings_register_level()`; with no audio device the volume row reads "No audio device" and cannot be dragged
+  - Audio -> XREF: `10-platform-services/TODO-01-audio-system.md` §2
   - Brightness backend -> XREF: `02-kernel-core/TODO-26-power-management.md` §40 (Display Backlight Control); hide the slider when the panel is not adjustable
 - [x] Win+A hotkey in `hotkeys.c`: `quick_settings_open()` or `quick_settings_close()` toggle
 - [x] Quick settings to `docs/design/shell.md#quick-settings`: 360 px flyout anchored 12 px from the right and above the taskbar, flyout acrylic, `THEME_ELEV_FLYOUT_*`
   - 3x2 toggles (Wi-Fi, Bluetooth, Airplane mode, Energy saver, Night light, Accessibility): 96x48 buttons over captions; on = accent fill with `text_on_accent`
-  - Brightness and volume sliders (4 px track, accent fill, 20 px thumb); 48 px footer band with battery on the left, edit and Settings on the right
+  - Brightness and volume sliders (4 px track, accent fill, 20 px thumb); 48 px footer band with room for the battery on the left (nothing is drawn there until `08-graphics-ui/TODO-11` §4 brings a battery driver), edit and Settings on the right (both disabled: edit mode is §10, no Settings app yet)
   - Opened by the tray cluster button (network, volume, battery glyphs) owned by `08-graphics-ui/TODO-11 §4`
-- [ ] Commit: `"desktop: quick settings flyout -- anchored 360 px, six toggles, sliders, footer"`
+- [x] Commit: `"desktop: quick settings flyout -- anchored 360 px, six toggles, sliders, footer"`
 
 ## 9. Virtual Desktops
 
@@ -297,6 +308,7 @@ What the flyout of section 8 needs past its first six tiles, measured in `docs/d
 - [ ] Media card above the tiles while an app holds a media session: app row, title and artist, previous, play or pause, next
   - The transport buttons -> XREF: `08-graphics-ui/TODO-19-fluent-component-library.md` §23 (item: "Bound to a media session interface")
 - [ ] Edit mode from the footer: pin and unpin tiles, drag to reorder, an Add list of the tiles not shown, and Done; the layout is kept per user
+- [ ] Keep the drop shadow mask of an open flyout (Quick Settings, calendar, context menu) instead of blurring it again on every frame; `gfx_drop_shadow()` allocates and blurs up to 1.6 MiB per call
 - [ ] Commit: `"desktop: quick settings pages, pager, tile menu and edit mode"`
 
 ---

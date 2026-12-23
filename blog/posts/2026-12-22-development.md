@@ -21,6 +21,8 @@ Some of it is not finished:
 - A new folder cannot be renamed yet.
 - Display settings, Personalize and New > Shortcut are greyed out, because the parts they open do not exist yet.
 
+**Fixed on 23 December:** the icon size and sort order are kept after a restart, and a new folder or text document can be named when you make it. See [the next post](../2026-12-23-development/).
+
 On the todo page: [Context Menu Engine](../../todo/08-graphics-ui/TODO-09-desktop-shell-features.html#1-context-menu-engine), [Desktop Right-Click Menu](../../todo/08-graphics-ui/TODO-09-desktop-shell-features.html#2-desktop-right-click-menu).
 
 ## Snap layouts

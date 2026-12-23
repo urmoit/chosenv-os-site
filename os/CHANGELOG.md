@@ -5,6 +5,51 @@
 
 ---
 
+## Development (2026-12-23)
+
+### Desktop
+
+- New Folder and New Text Document open a name box on the new icon; Enter or a click elsewhere renames, Escape keeps the name; a name that is taken, reserved, too long or has a forbidden character is refused with a toast
+- icon size and sort order are kept across restarts
+- check boxes: three states, colour cross-fade, keyboard focus ring; one click reaches only the topmost control
+- Quick Settings: six tiles in the order of the design; one without a driver or service behind it reads "Not available"; Night light works; the network icon shows the real link
+- Alt+Tab previews are live and wrap onto pages; a click on a preview switches to it, a click outside cancels
+- toasts for a network connection, an attached USB device and low disk space; the flyout keeps the last 32, with Clear all and Do not disturb
+- menus: a click is always handled where the pointer was when the button went down, in VirtualBox and with a virtual tablet as well; the lit row is the one a release runs, also while the menu slides open
+- snap layouts: a click goes to what is drawn on top; clicking the title bar while a window slides back no longer leaves it half way
+- a mouse button held down belongs to whatever it was pressed on until it is released: opening Quick Settings or the calendar during a window drag no longer leaves the window stuck to the pointer
+- Alt+Tab: two quick switches in a row go there and back; Escape before a click cancels; a window closed with Alt+F4 is no longer chosen
+- calendar flyout: fits a 640x480 screen; only notifications that were on screen count as read; the list is in order of arrival
+- the last rows of a window are drawn up to its rounded corners; hover works in windows without focus
+- keys and clicks are handled in the order they were made, in menus, snap layouts, Alt+Tab, Quick Settings and the calendar
+- the newest toast lies on top of the pile and only the one on top takes the click; an open Start menu gets the mouse before a toast
+- a file deleted or replaced while its name box is open is no longer renamed by mistake
+- refreshing the desktop keeps the icons when the folder cannot be read
+- the low disk space warning also works on FAT32 volumes that do not store their free space
+
+### Input and USB
+
+- USB devices plugged in after boot work, and one unplugged releases its held keys and buttons; needs a controller with MSI
+- modifier keys are shared by all keyboards; a cut-short Pause sequence no longer leaves Ctrl held; Caps, Num and Scroll Lock work on USB keyboards
+- a keyboard that refuses the boot protocol is used only when its report layout is the boot layout
+- a combined keyboard and mouse receiver gives its first interface, the keyboard, instead of its last
+- reading a USB drive that was pulled out fails at once instead of after its timeout
+- a program waiting for a USB drive with interrupts off can no longer freeze the system
+- a USB 3 device swapped for another during boot is noticed
+
+### Kernel
+
+- the frame allocator is locked: two CPUs could be handed the same memory
+- IXFS: one caller at a time, rename within a folder, and the journal no longer drops the last 16 bytes of a block; a full file table no longer makes a taken name look free; a failed write is reported by the flush, and a journal that cannot be replayed is kept and the volume mounted read-only, where nothing can be changed
+- user settings (HKCU) are saved to disk in two checksummed copies
+- directory listings return their own copy of an entry, so two programs listing at once no longer mix names
+- IXFS: a file deleted while another program opens it can no longer turn into a different file; writing far into a very small file no longer overwrites kernel memory
+- IXFS: the journal is replayed before anything it may change is read, and only if every record is intact
+- file times are real dates once the clock is set
+- a program killed while saving its settings no longer blocks every later save
+
+---
+
 ## Development (2026-12-22)
 
 ### Desktop
@@ -14,6 +59,7 @@
 - snap layouts: six-layout flyout (hover the maximize button or Win+Z), Win+arrow keys, edge-drag preview, restore to the old size; the maximize button now works
 - the Command Prompt can be reopened after closing it; keys typed while it is closed are dropped and a half-typed line is cancelled, where reopening used to run it
 - a reopened window no longer starts with its close button red
+- a long line at the bottom of the Command Prompt no longer writes past its text buffer; a snapped window narrower than the text follows the cursor
 
 ### Kernel
 

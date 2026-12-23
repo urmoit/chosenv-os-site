@@ -114,9 +114,14 @@ Render the time over the date in the caption style (12/16), right-aligned in a `
 - [x] Calendar grid draw: `clock_draw_calendar(s, year, month)`: day-of-week header row; compute first weekday of month (`datetime_to_time()` then `time_to_datetime()`); fill 6×7 grid; today = accent circle; pad with muted prev/next month days
 - [x] Previous/next chevron click: `g_cal_month--/++` with year rollover; `clock_draw_calendar()` re-renders
 - [x] Clock click in `systray_mouse_handler()`: if hit-test in clock area → `clock_flyout_open()`
-- [ ] Clock and calendar to `docs/design/shell.md#taskbar` and `docs/design/shell.md#notifications-and-calendar`: time over date in the caption style, right-aligned, beside the notification bell
+- [x] Clock and calendar to `docs/design/shell.md#taskbar` and `docs/design/shell.md#notifications-and-calendar`: time over date in the caption style, right-aligned, beside the notification bell
   - Calendar: month title with previous/next buttons, 7-column grid of 40 px day cells, today as an accent circle, other-month days in `text_tertiary`, below the notification list of `08-graphics-ui/TODO-11 §6`
-- [ ] Commit: `"clock: taskbar clock -- time over date, 1 s update, calendar in the shared notifications flyout"`
+  - Bell beside the clock with an unread badge ("99+" cap) and a Do not disturb glyph; a press on the clock or the bell, or Win+N, opens the flyout.
+  - List: `src/desktop/notify_history.c`, a fixed ring of the last 32 toasts (app, title, two body lines, age), one card dismissed on hover close, Clear all, paging when it is longer than the screen. The full center (`08-graphics-ui/TODO-11 §6`) extends this ring.
+  - Do not disturb calls `notify_set_quiet()`: a toast is then listed, not shown. It is not kept across a restart.
+  - Motion: 167 ms fade with a 12 px rise in, 83 ms fade out. Escape, an outside press and opening quick settings close it.
+  - The Focus row (minutes, start button, countdown on the clock) belongs to section 7 "Focus / Do Not Disturb" of `08-graphics-ui/TODO-09`; no control for it is drawn until that ships.
+- [x] Commit: `"clock: taskbar clock -- time over date, 1 s update, calendar in the shared notifications flyout"`
 
 ## 4. Date/Time Control Panel
 

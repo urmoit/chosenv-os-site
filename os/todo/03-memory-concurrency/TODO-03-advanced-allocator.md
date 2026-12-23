@@ -96,12 +96,17 @@ Replace the fixed 2 MiB first-fit allocator with a growable, SMP-safe heap. Star
 > The current heap has ZERO locking. On SMP, concurrent kmalloc from two CPUs corrupts the free list. The spinlock must be added FIRST, before any growth logic.
 
 > [!NOTE]
-> The irqsave heap spinlock + `block_header` `_Static_assert` shipped early as part of the kernel-heap-hardening work in `D02 T10 §11` (heap was lockless, an SMP-from-day-one gap). The growable-segment, PMM-lock, canary, and configurable-max items below are still open here.
+> The irqsave heap spinlock + `block_header` `_Static_assert` shipped early as part of the kernel-heap-hardening work in `D02 T10 §11` (heap was lockless, an SMP-from-day-one gap). The growable-segment, canary, and configurable-max items below are still open here.
 
 - [x] Add `spinlock_t heap_lock` protecting `heap_start_block`, `total_heap_size`, `used_bytes` -- shipped as `s_heap_lock` in `D02 T10 §11`
 - [x] Wrap `kmalloc`, `kfree`, `krealloc` with `spin_lock_irqsave` / `spin_unlock_irqrestore` -- shipped in `D02 T10 §11` (also `kmalloc_zeroed`/`kmalloc_tagged`/`kfree_tagged`/`heap_get_free`)
-- [ ] **PMM bitmap SMP locking**: `pmm_alloc_frame()`, `pmm_alloc_contiguous()`, `pmm_free_frame()`, `pmm_mark_region_used()` in `src/kernel/mm/pmm.c` mutate the global frame bitmap and `used_frames` counter without synchronization. Concurrent callers from two CPUs (e.g. user-reachable syscall paths like the UEFI Variable Services SSDT handlers in `src/kernel/uefi_runtime.c` allocating value buffers above 4 KiB via `uefi_value_alloc()`) can race the bitmap and double-allocate / double-free / corrupt counters. Add `spinlock_t pmm_lock` (or per-zone if a zone allocator is introduced); wrap allocator/free entry points with `spin_lock_irqsave` / `spin_unlock_irqrestore`. The same `irqsave` variant requirement as the heap lock applies (PMM may be called from IRQ context for emergency frame allocation). Consumer waiting on this: page-backed quota-ledger chunk storage, which cannot lazily allocate frames on a live charge path until the bitmap is locked -> XREF: `02-kernel-core/TODO-25-kernel-resource-accounting-quotas.md §17`
-  - -> XREF: `02-kernel-core/TODO-11` §25 (item: "[HIGH] PMM alloc is outside tls_lock"): its race fix waits on this lock.
+- [x] **PMM bitmap SMP locking**: a leaf lock private to `src/kernel/mm/pmm.c` guards the frame bitmap and `used_frames`
+  - Not `spinlock_t`: `pmm_init()` runs before per-CPU data exists. It needs only RFLAGS and one byte, and holds interrupts off.
+  - A panicking kernel stops waiting after a bounded spin and never releases a lock it does not own.
+  - The scan skips 64 frames at a time, so interrupts stay off only briefly; `find_run()` is checked against a bit-by-bit search.
+  - Test: `PMM: two CPUs never share a frame` races the BSP against a DPC on another CPU; it needs 2 CPUs and is skipped on 1.
+  - -> XREF: `02-kernel-core/TODO-11` §25 (item: "[HIGH] PMM alloc is outside tls_lock"): its race fix can now build on this lock.
+  - -> XREF: `02-kernel-core/TODO-25-kernel-resource-accounting-quotas.md §17`: page-backed quota-ledger chunk storage may now allocate frames on a live charge path.
 - [ ] Close the timed-out-async-worker window: `boot_async_group` proceeds after its 10s timeout while that AP KEEPS RUNNING (`boot_init.c:396-416`), so it can race any later PMM allocation -> XREF: `02-kernel-core/TODO-33 §10`
 - [ ] Replace static 512-page BSS array with a linked list of heap segments (`struct heap_segment { uintptr_t base; uint64_t size; struct heap_segment *next; }`)
 - [ ] Initial segment: 256 KB from `pmm_alloc_contiguous(64)` at `heap_init()`

@@ -719,7 +719,7 @@ Nothing runs until the machine boots, and a boot defect hides every defect behin
 | [ ]  | `D01 T22 §5`  | Boot Metadata Reset                                                                               | none       |     4 |
 | [ ]  | `D01 T22 §6`  | NVRAM Boot Entry Reconstruction                                                                   | none       |     6 |
 | [ ]  | `D01 T22 §7`  | Recovery UI                                                                                       | none       |     6 |
-| [ ]  | `D01 T22 §8`  | Gate IXFS fsck Repairs on Complete, Readable Scans                                                | none       |     6 |
+| [ ]  | `D01 T22 §8`  | Gate IXFS fsck Repairs on Complete, Readable Scans                                                | none       |     7 |
 | [ ]  | `D01 T13 §10` | Recovery and Mismatch UX                                                                          | none       |     5 |
 | [/]  | `D01 T13 §36` | Kernel Event-Log Parse Capacity Beyond 256 Events                                                 | none       |     7 |
 | [ ]  | `D01 T13 §37` | First Provisioning of the Anti-Rollback Anchors                                                   | none       |     4 |
@@ -1594,7 +1594,7 @@ With the kernel model and its memory and locking rules in place, the hardware co
 | [ ]  | `D04 T10 §2`  | USB String Descriptor Retrieval                                | none  |     5 |
 | [ ]  | `D04 T10 §3`  | Isochronous Endpoint Support                                   | none  |     5 |
 | [ ]  | `D04 T10 §4`  | Interrupt Endpoint Setup for HID                               | none  |     5 |
-| [ ]  | `D04 T10 §5`  | USB HID Class Driver                                           | none  |     7 |
+| [ ]  | `D04 T10 §5`  | USB HID Class Driver                                           | none  |    10 |
 | [ ]  | `D04 T10 §6`  | PS/2 ↔ USB Input Fallback                                      | none  |     7 |
 | [ ]  | `D04 T10 §7`  | USB MSC BOT Completion                                         | none  |    11 |
 | [ ]  | `D04 T10 §11` | USB CDC-ECM Ethernet                                           | none  |    10 |
@@ -1706,7 +1706,7 @@ With the kernel model and its memory and locking rules in place, the hardware co
 | [ ]  | `D04 T24 §5`  | Display Alt-mode and eGPU Boundary                             | none  |     3 |
 | [ ]  | `D04 T24 §6`  | Dock Power and Wake Events                                     | none  |     2 |
 | [ ]  | `D04 T24 §9`  | External DMA Risk Report                                       | none  |     3 |
-| [ ]  | `D04 T10 §8`  | Hot-Plug Interrupt Handling                                    | none  |    11 |
+| [ ]  | `D04 T10 §8`  | Hot-Plug Interrupt Handling                                    | none  |    15 |
 | [ ]  | `D04 T10 §9`  | USB Hub Class Driver                                           | none  |     7 |
 | [ ]  | `D04 T10 §10` | EHCI Fallback (USB 2.0)                                        | none  |    11 |
 | [ ]  | `D04 T07 §8`  | USB Device Tree Integration                                    | none  |     6 |
@@ -2104,7 +2104,7 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T04 §5`  | Window Transition Animations                                            | none     |    13 |
 | [ ]  | `D08 T04 §6`  | Spring Physics                                                          | none     |     8 |
 | [ ]  | `D08 T04 §7`  | Compositor Integration                                                  | none     |     7 |
-| [/]  | `D08 T05 §1`  | Checkbox                                                                | none     |     9 |
+| [/]  | `D08 T05 §1`  | Checkbox                                                                | none     |    11 |
 | [ ]  | `D08 T05 §2`  | Radio Button                                                            | none     |     8 |
 | [ ]  | `D08 T05 §3`  | Slider / TrackBar                                                       | none     |     7 |
 | [ ]  | `D08 T05 §4`  | Progress Bar                                                            | none     |     7 |
@@ -2137,9 +2137,9 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T08 §2`  | Window Decorations                                                      | none     |    11 |
 | [ ]  | `D08 T08 §1`  | Minimize / Maximize / Restore                                           | none     |    11 |
 | [/]  | `D08 T08 §3`  | Snap Layouts                                                            | none     |     6 |
-| [ ]  | `D08 T08 §4`  | Desktop Icons                                                           | none     |     8 |
+| [ ]  | `D08 T08 §4`  | Desktop Icons                                                           | none     |     9 |
 | [ ]  | `D08 T08 §5`  | Keyboard Shortcuts & Task Switching                                     | none     |     9 |
-| [/]  | `D08 T08 §6`  | Alt+Tab Task Switcher                                                   | none     |     9 |
+| [/]  | `D08 T08 §6`  | Alt+Tab Task Switcher                                                   | none     |    12 |
 | [ ]  | `D08 T08 §7`  | Drag and Drop                                                           | none     |     8 |
 | [ ]  | `D08 T08 §8`  | Compositor Performance                                                  | none     |     9 |
 | [ ]  | `D01 T14 §7`  | System-Wide Multi-Instance Spinner                                      | none     |     9 |
@@ -2152,9 +2152,9 @@ GDI, the compositor, fonts, text and the controls sit on the desktop foundation 
 | [ ]  | `D08 T09 §5`  | Screenshot                                                              | none     |     8 |
 | [ ]  | `D08 T09 §6`  | Night Light                                                             | none     |     7 |
 | [ ]  | `D08 T09 §7`  | Focus / Do Not Disturb                                                  | none     |     9 |
-| [/]  | `D08 T09 §8`  | Quick Settings Panel                                                    | none     |    11 |
+| [/]  | `D08 T09 §8`  | Quick Settings Panel                                                    | none     |    12 |
 | [ ]  | `D08 T09 §9`  | Virtual Desktops                                                        | none     |    11 |
-| [ ]  | `D08 T09 §10` | Quick Settings Pages, Pager and Edit Mode                               | none     |     6 |
+| [ ]  | `D08 T09 §10` | Quick Settings Pages, Pager and Edit Mode                               | none     |     7 |
 | [ ]  | `D08 T10 §1`  | Taskbar Window List                                                     | none     |    12 |
 | [x]  | `D06 T05 §3`  | Taskbar Window State Sync                                               | none     |     1 |
 | [ ]  | `D08 T10 §3`  | Aero Peek                                                               | none     |     9 |

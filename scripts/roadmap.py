@@ -30,6 +30,7 @@ FILE_RE = re.compile(r"\d\d-[a-z0-9-]+/TODO-(?:\d+|[A-Z])-[^/]*\.md")
 PLAN_ROW_RE = re.compile(r"^\|\s*\[(.)\]\s*\|\s*`D(\d+) T(\d+|[A-Z]) §(\d+)`\s*\|\s*(.*?)\s*\|\s*([^|]*?)\s*\|\s*(\d+)\s*\|\s*$", re.M)
 STATES = {"x": ("done", "Done"), "X": ("done", "Done"), " ": ("open", "To do"), "/": ("part", "In progress"),
           "~": ("part", "In progress"), "-": ("skip", "Dropped")}
+OWNED_RE = re.compile(r"\bowned by\b")
 BOX_RE = re.compile(r"\[([ xX/~-])\](?=\s|$)")
 
 
@@ -146,7 +147,8 @@ def render(rel: str, text: str, pages: set[str], files: set[str]) -> dict:
         m = BOX_RE.match(first.content) if first else None
         if m and i > 1 and tokens[i - 2].type == "list_item_open":
             counts[STATES[m[1]][0]] += 1
-            if section and STATES[m[1]][0] in ("open", "part"):
+            # A partly done item that another section owns is not left over in this one.
+            if section and (m[1] == " " or STATES[m[1]][0] == "part" and not OWNED_RE.search(plain)):
                 left[section] += 1
             tokens[i - 2].attrSet("class", "task")
         elif m and not (tokens[i - 1].type in ("td_open", "th_open") and first.content.strip() == m[0]):
@@ -235,13 +237,19 @@ def bar(done: int, part: int, total: int) -> str:
 # A blog post links a feature to its todo section as ../../todo/<area>/<file>.html#<number>-<name>.
 POST_LINK_RE = re.compile(r"\]\(\.\./\.\./todo/([^)#\s]+)\.html#((\d+)-[^)\s]+)\)")
 RECENT_POSTS = 3
+# What a section waits for or still lacks where its items do not say it: (the label, or "" for
+# the computed one; a sentence after it). Ignored once the section is done.
+NOTES = {
+    ("08-graphics-ui/TODO-12-clock-time.md", "3"): ("", "Still to do: its own right-click menu and tooltip."),
+    ("01-boot-platform/TODO-14-boot-diagnostics.md", "6"): ("Built, waiting for a scan with a real phone", ""),
+}
 
 
 def recent(todos: dict[str, dict], rows_of, errors: list[str]) -> str:
-    """What the newest blog posts announced, by the state of its todo section: finished,
-    built with every item ticked but not reviewed yet, or still in progress."""
+    """What the newest blog posts announced, by the state of its todo section: done, built
+    with none of its own items open but not through its final review, or in progress."""
     import blog
-    finished, going, seen, used = [], [], set(), 0
+    finished, built, going, seen, used = [], [], [], set(), 0
     for post in blog.load_posts([]):     # blog.build reports what is wrong with the posts themselves
         links = POST_LINK_RE.findall(post.intro)
         for page, anchor, n in links:
@@ -254,15 +262,20 @@ def recent(todos: dict[str, dict], rows_of, errors: list[str]) -> str:
                 continue
             seen.add((rel, n))
             ticked = todos[rel]["left"].get(n) == 0
-            label = "Done" if row["state"] == "done" else "Built, waiting for review" if ticked else "In progress"
-            (going if label == "In progress" else finished).append(
+            done = row["state"] == "done"
+            name, note = ("", "") if done else NOTES.get((rel, n), ("", ""))
+            label = name or ("Done" if done else "Built, waiting for final review" if ticked else
+                             "In progress" if row["state"] == "part" else "Partly built")
+            (finished if done else built if ticked else going).append(
                 f'<li><span class="box {row["state"]}" aria-hidden="true"></span><a href="{url(rel)}#{anchor}">{inline(row["title"])}</a> '
-                f'<span class="tag">{label}</span> <small>from <a href="../{post.url}">{blog.long_date(post.date)}</a></small></li>')
+                f'<span class="tag">{label}</span> <small>from <a href="../{post.url}">{blog.long_date(post.date)}</a>.{" " + note if note else ""}</small></li>')
         used += bool(links)
     out = ""
     if finished:
-        out += ('<h2>Recently finished</h2>\n<p>Every item in these is ticked. Those waiting for review join the done total once the '
-                f'project has reviewed them.</p>\n<ul class="sections">{"".join(finished)}</ul>\n')
+        out += f'<h2>Recently finished</h2>\n<ul class="sections">{"".join(finished)}</ul>\n'
+    if built:
+        out += ('<h2>Built, waiting for final review</h2>\n<p>These work in the newest builds. They count as in progress, not as '
+                f'done, until their final review is finished.</p>\n<ul class="sections">{"".join(built)}</ul>\n')
     if going:
         out += ('<h2>New, with work left</h2>\n<p>These work in the newest builds and still have open items.</p>\n'
                 f'<ul class="sections">{"".join(going)}</ul>\n')

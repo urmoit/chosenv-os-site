@@ -46,11 +46,14 @@ Track press/release state of Shift, Ctrl, Alt, Win keys.
 - [x] `g_modifiers` bitmap: `MOD_LSHIFT`, `MOD_RSHIFT`, `MOD_LCTRL`, `MOD_RCTRL`, `MOD_LALT`, `MOD_RALT`, `MOD_LWIN`, `MOD_RWIN`
   - `include/kernel/input.h` adds lock toggles `MOD_CAPSLOCK` / `MOD_NUMLOCK` / `MOD_SCROLLLOCK` and either-side masks; state lives in `src/kernel/drivers/input_modifiers.c` (one irqsave writer lock, lockless acquire-load snapshot for readers).
 - [x] Update on key press (scancode make) and release (scancode break)
-  - PS/2: `input_mod_feed()` decodes set-1 bytes incl. E0 (right Ctrl/Alt, Win keys, fake shifts ignored) and swallows the E1 Pause sequence; the IRQ and `keyboard_inject_scancode()` now share one path. USB HID: each report's modifier byte is published per device (`input_hid_set_modifiers`), cleared when polling stops; Caps/Num/Scroll Lock toggles are shared across sources.
+  - PS/2: `input_mod_feed()` decodes set-1 bytes incl. E0 (right Ctrl/Alt, Win keys, fake shifts ignored) and swallows the E1 Pause sequence, byte by byte, so one cut short cannot eat a real key release; the IRQ and `keyboard_inject_scancode()` now share one path. USB HID: each report's modifier byte is published per device (`input_hid_set_modifiers`), rollover reports included; Caps/Num/Scroll Lock toggles are shared across sources.
+  - Unplugging a USB keyboard releases what it held: the port's disconnect marks the device and the report poller lets go on its next tick (`xhci_hid_port_gone`). Freeing the slot is `04-drivers-hardware/TODO-10` §8.
+  - A keyboard that refuses SET_PROTOCOL(boot) is used only if it reports boot protocol or its report descriptor has the boot layout (`hid_report_layout.c`, fuzzed); otherwise its bytes could read as held modifiers.
+  - A modifier held on one keyboard applies to a key on any other, for typing and for shortcuts. Ctrl+ScrollLock (deliberate crash) counts decoded presses, not raw bytes.
 - [x] `input_get_modifiers()` -- query current modifier state
 - [x] Handle key repeat: modifier keys don't repeat
   - Repeated makes are idempotent; a lock key toggles only on its make edge, so holding Caps Lock no longer flickers it. Tests: `src/kernel/test/test_input_modifiers.c` (TEST_CAT_DESKTOP).
-  - Not done here: keyboard LED sync (i8042 0xED command) is not driven from the lock state.
+  - Outside this section: keyboard lights (i8042 0xED, HID output report) do not follow the lock state.
 - [x] Commit
 
 **Test checkpoint:** Hold Shift, type 'a' -- terminal shows 'A'. Release Shift -- lowercase again.

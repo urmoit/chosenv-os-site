@@ -66,12 +66,21 @@ title: "TODO-05 -- Extended Widget Library: Core Controls"
 > Add `CTRL_CHECKBOX` to `enum ctrl_type`. Checkbox union field in `struct control`: `struct { char text[CTRL_TEXT_MAX]; uint8_t checked; void (*on_change)(int ctrl_id, int checked); }`. Checkmark glyph: use Fluent icon codepoint `✓` (U+2713) rendered via `boot_font_render` or `gfx_draw_fluent_icon`; fallback: draw two line segments manually if font not available at draw time. Hover and pressed: swap the box fill as above (no accent tint overlay). Focus: `ctrl_draw_focus_ring(s, bx, by, 20, 20, radius)` draws the two rings. Disabled: `control_fill_disabled` box, `text_disabled` label and glyph; no hover/focus response.
 
 - [x] `CTRL_CHECKBOX` in `enum ctrl_type` in `controls.h`
-- [x] Union field: `struct { char text[CTRL_TEXT_MAX]; uint8_t checked; void (*on_change)(int, int); } checkbox;`
+- [x] Union field `checkbox`: text, state, `on_change`, whether the label width was measured, and the from/to colours of the state cross-fade
 - [x] `int ctrl_create_checkbox(int wh, uint32_t x, uint32_t y, const char *text, int checked, void (*on_change)(int, int))` → ctrl_id
 - [x] `void ctrl_set_checked(int wh, int id, int checked)` + `int ctrl_get_checked(int wh, int id)`
-- [x] Draw case in `ctrl_draw_all()`: 20 x 20 box, radius 4 (`THEME_SIZE_CHECK_BOX`, `THEME_RADIUS_CHECK_BOX`); unchecked `control_fill` + `control_strong_stroke`, checked `accent` + glyph in `text_on_accent`; hover/pressed fills; label 8 px right
-- [x] `void ctrl_draw_focus_ring(gfx_surface_t *s, int32_t x, int32_t y, int32_t w, int32_t h, int32_t r)`: shared two-ring keyboard focus visual used by every control
+- [x] Draw case in `ctrl_draw_all()`: 20 x 20 box, radius 4; unchecked `control_fill` + `control_strong_stroke`, checked `accent` + glyph in `text_on_accent`; hover/pressed fills; label 8 px right, `text_secondary` while pressed
+  - Fill, outline, glyph and label colour cross-fade together over `THEME_MOTION_FAST_MS`; the anti-aliased shapes are coverage masks built once in `ctrl_init()`
+  - Uses the `THEME_DARK_*` tokens at 100% scale. The light theme needs `theme_get()`, owned by `TODO-03-theme-system.md` §2 and §6 with the audit in §7 here
+  - Display scaling is owned by `TODO-09-desktop-shell-features.md` §4, and jumping to the end state under reduced animation by `TODO-04-animation-engine.md` §4; neither exists yet
+- [x] `void ctrl_draw_focus_ring(gfx_surface_t *s, int32_t x, int32_t y, int32_t w, int32_t h, int32_t r)`: two-ring keyboard focus visual, drawn for every focusable type
+  - Around the box of a check box and the whole rect of a button, text box and scroll bar; drawn after all controls so no neighbour covers it
+  - No key press reaches `ctrl_handle_key()` yet, so on the live desktop only `ctrl_set_focus()` shows the ring: routing is `06-desktop-foundation/TODO-03-input-system.md` §2 and §3
 - [x] Mouse handler: click on box (or label) toggles `checked`; calls `on_change`
+  - One click reaches only the topmost control; labels are transparent to the mouse, a disabled control is not
+  - The clickable width is measured again once the label font has loaded
+- [x] Controls follow their window: `wm_destroy_window()` destroys them, and a focus change drops a held press, hover or scroll drag
+- [x] `ctrl_set_focus()` ignores a disabled, hidden or static control
 - [x] Fix the existing control library defects before adding types: `ctrl_destroy()` never frees its slot (ids come from `cw->count`), buttons fire `on_click` on press, and `ctrl_set_text(NULL)` dereferences NULL
   - Slot reuse: `controls.c:129-143`, `:405-416`; a window can create only 32 controls in its lifetime
   - Press versus release: `controls.c:851-859` sets and clears `CTRL_STATE_PRESSED` in one call, so the pressed style never draws

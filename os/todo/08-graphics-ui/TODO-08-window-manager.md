@@ -136,7 +136,7 @@ Per `docs/design/shell.md#snap-layouts`: hovering the maximize button for `THEME
 - [x] Keyboard snap: Win+← → left half; Win+→ → right half; Win+↑ → `wm_maximize`; Win+↓ → `wm_restore`, on PS/2 and USB keyboards
   - Dispatched by `wm_snap_key()` from `keyboard.c`; the move into the hotkey table is the Win+arrow item of §5, which also needs that table
   - Win+↓ on a window that is neither snapped nor maximized does nothing until `wm_minimize()` (§1) exists
-- [ ] Commit: `"wm: snap layouts -- six-layout flyout, Win+Z and Win+arrow keyboard snap, edge-drag preview"`
+- [x] Commit: `"wm: snap layouts -- six-layout flyout, Win+Z and Win+arrow keyboard snap, edge-drag preview"`
 
 ## 4. Desktop Icons
 
@@ -162,6 +162,7 @@ Both files exist since 2026-12-08 (`06-desktop-foundation/TODO-06` §2, the spec
 - [ ] `desktop_icon_launch(icon)`: `task_create_user(NULL, icon->path)` -- spawns process with `icon->path` as argv[0]
 - [ ] Drag: mouse-down on icon → set `dragging = 1`; mouse-move → update `icon->x/y` + redraw; mouse-up → snap to the nearest free 76 x 86 cell (`col = (x - 8 + 38) / 76`, `row = (y - 8 + 43) / 86`); save `col,row` to Registry
 - [ ] Initial layout: column-major from the top-left, `x = 8 + col*76`, `y = 8 + row*86`, filling each column down to the taskbar before starting the next
+- [ ] Rename an existing icon with F2, or with Rename in its context menu: the name box of `desktop_rename.c` opens only on a new item today
 - [ ] Commit: `"desktop: icons -- load from Desktop/, 76x86 column-major grid, select/launch, drag cell snap, Registry"`
 
 ## 5. Keyboard Shortcuts & Task Switching
@@ -198,10 +199,12 @@ Per `docs/design/shell.md#alttab`: a row of window thumbnails centred on screen 
 **Files:** `src/desktop/alttab.c` (new), `include/desktop/alttab.h` (new)
 
 > [!NOTE]
-> This is `[Opus]` -- the Alt+Tab switcher requires capturing per-window screenshots from the compositor back buffer, which has no prior implementation in CHOSENV OS. **Thumbnail capture**: in `wm_composite()`, after compositing each visible window: scale the window surface to 158 px tall (width by aspect ratio, capped at 280) via `image_scale()` into `win->thumbnail` (allocated via `pmm_alloc_contiguous(280*158*4)` in `wm_create_window()`). Update only if window is not minimized and has been dirty since last thumbnail. **Overlay panel**: `wm_create_window(NULL, panel_x, panel_y, panel_w, 120, WM_FLAG_VISIBLE)` at z_order=20000; acrylic blur background; iterate visible non-minimized windows; draw thumbnails in a row; the selected thumbnail keeps its 158 px size and gets a 2 px `focus_outer` ring 4 px outside it (`docs/design/shell.md#alttab`). Fade: `gfx_tween_start(&overlay_fade, 0, 255, 150, GFX_EASE_OUT_QUAD)`; `anim_mgr_add()`. Alt release detection: in keyboard handler, when `MOD_ALT` released while switcher open: `wm_focus_window(selected_handle)`; close overlay. Alt+Shift+Tab cycles backwards.
+> This is `[Opus]` -- the Alt+Tab switcher requires capturing per-window screenshots from the compositor back buffer, which has no prior implementation in CHOSENV OS. **Shipped differently:** thumbnails are sampled live, see the first two items; the capture design here is kept as the record. **Thumbnail capture**: in `wm_composite()`, after compositing each visible window: scale the window surface to 158 px tall (width by aspect ratio, capped at 280) via `image_scale()` into `win->thumbnail` (allocated via `pmm_alloc_contiguous(280*158*4)` in `wm_create_window()`). Update only if window is not minimized and has been dirty since last thumbnail. **Overlay panel**: `wm_create_window(NULL, panel_x, panel_y, panel_w, 120, WM_FLAG_VISIBLE)` at z_order=20000; acrylic blur background; iterate visible non-minimized windows; draw thumbnails in a row; the selected thumbnail keeps its 158 px size and gets a 2 px `focus_outer` ring 4 px outside it (`docs/design/shell.md#alttab`). Fade: `gfx_tween_start(&overlay_fade, 0, 255, 150, GFX_EASE_OUT_QUAD)`; `anim_mgr_add()`. Alt release detection: in keyboard handler, when `MOD_ALT` released while switcher open: `wm_focus_window(selected_handle)`; close overlay. Alt+Shift+Tab cycles backwards.
 
-- [ ] Add `uint32_t *thumbnail; uint16_t thumb_w; uint8_t thumb_dirty;` fields to `struct wm_window`; allocate `pmm_alloc_contiguous(280*158*4)` in `wm_create_window()`
-- [ ] In `wm_composite()`: after compositing a dirty window, update its thumbnail via `image_scale(&thumb, &win_surface, thumb_w, 158)` (`thumb_w` from the aspect ratio, max 280); set `thumb_dirty = 0`
+- [x] Thumbnails are sampled live from each window's client framebuffer when the switcher draws; no `thumbnail` buffer per window (32 windows would hold 5.6 MB)
+  - Always the current buffer, so a snap, maximize, restore, resize or close while the switcher is open shows correctly; the frame takes the window's new shape on the next tick
+- [x] Cost measured instead of refreshing buffers in `wm_composite()` (QEMU WHPX, 1920x1080, 2 CPUs): 2.6 ms of a 68 ms frame for 3 windows, 6 ms of 83 to 94 ms for 8
+  - The panel blur is 15 to 18 ms and the desktop without the switcher about 51 ms, so buffers would save under a tenth of a frame; the open panel redraws only when something changes
 - [x] `void alttab_open(void)`: build visible window list; compute panel dimensions; create overlay window at z_order=20000; populate with thumbnails; `anim_mgr_add()` fade-in tween; `g_alttab_open = 1`
 - [x] `void alttab_cycle(int direction)`: `selected = (selected + direction + count) % count`; redraw overlay with the focus ring on the selected thumbnail
 - [x] `void alttab_confirm(void)`: `wm_focus_window(windows[selected])`; `alttab_close()`
@@ -212,7 +215,10 @@ Per `docs/design/shell.md#alttab`: a row of window thumbnails centred on screen 
   - panel padding 24
   - panel width = `min(sum + 48, screen_w - 64)`, wrapping to more rows when needed
   - centred
-- [ ] Commit: `"desktop: Alt+Tab switcher -- compositor thumbnails, overlay panel, fade, focus on release"`
+- [x] Windows that do not fit go to further pages ("1 of 2" under the thumbnails), reached by cycling; a click on a thumbnail switches to it, a click outside cancels
+- [x] First Tab picks the topmost window when none has the focus (the desktop, or a window just closed); when the selected window closes, the next one is selected
+- [/] Minimized windows in the list, restored when chosen: owned by §1, which adds minimize; today nothing can be minimized
+- [x] Commit: `"desktop: Alt+Tab switcher -- compositor thumbnails, overlay panel, fade, focus on release"`
 
 ## 7. Drag and Drop
 
